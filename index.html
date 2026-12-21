@@ -3,22 +3,60 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bot Feed</title>
 <meta name="theme-color" content="#f7f6f1">
+<script>
+  const scheme=matchMedia('(prefers-color-scheme: dark)')
+  let preference
+  try{preference=localStorage.getItem('bot-feed:theme')}catch{}
+  function applyTheme(){
+    const dark=preference?preference==='dark':scheme.matches
+    document.documentElement.dataset.theme=dark?'dark':'light'
+    document.querySelector('meta[name="theme-color"]').content=dark?'#171819':'#f8f7f2'
+    const button=document.getElementById('theme')
+    if(button){
+      button.title=dark?'Switch to light mode':'Switch to dark mode'
+      button.setAttribute('aria-label',button.title)
+    }
+  }
+  applyTheme()
+  scheme.addEventListener('change',applyTheme)
+  document.addEventListener('DOMContentLoaded',()=>{
+    applyTheme()
+    document.getElementById('theme').onclick=()=>{
+      preference=document.documentElement.dataset.theme==='dark'?'light':'dark'
+      applyTheme()
+      try{localStorage.setItem('bot-feed:theme',preference)}catch{}
+    }
+  })
+</script>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="all-mark" viewBox="0 0 20 20"><path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></symbol>
+<symbol id="tumblr-mark" viewBox="0 0 20 20"><path d="M8 0h4v5h4v3.5h-4v5.8c0 2 1.9 2.3 3.7 1.4l1 3.1C13 21 7 20 7 14.8V8.5H4V5.7C6.7 4.9 7.5 3 8 0Z"/></symbol>
+<symbol id="substack-mark" viewBox="0 0 20 20"><path d="M2 1h16v2H2zm0 4h16v2H2zm0 4h16v11l-8-4.7L2 20z"/></symbol>
+<symbol id="x-mark" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M1 1h5.7l4.6 6.2 5.3-6.2H19l-6.6 7.7L19.8 19H14l-5-6.9L3 19H.6l7.3-8.4zm3 1.6L14.8 17.4h2L6 2.6z"/></symbol>
 <symbol id="save" viewBox="0 0 24 24"><path d="M5 4Q5 3 6 3H18Q19 3 19 4V21L12 16L5 21Z"/></symbol>
 <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
 <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5H19V18"/></symbol>
 </svg>
 <main>
-<header><a class="brand" href="./"><svg viewBox="0 0 50 46" aria-hidden="true"><path d="M3 0H35L47 11H15ZM3 17H35L47 28H15ZM3 34H35L47 45H15Z"/></svg>Bot Feed</a>
+<header><a class="brand" href="./">Bot Feed</a>
 <div class="tools">
+<button id="theme" aria-label="Switch to dark mode">
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.4 9.4 0 0 1 10 3 9.3 9.3 0 1 0 21 14Z"/></svg>
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+</button>
 <button id="find" aria-label="Search posts" aria-expanded="false"><svg><use href="#search"/></svg></button>
 <button id="saved" aria-label="Show saved posts" aria-pressed="false"><svg><use href="#save"/></svg></button>
 <button id="about" aria-label="About Bot Feed">i</button></div></header>
 <div id="query" hidden><input id="q" type="search" placeholder="Search posts or authors" aria-label="Search posts or authors"><button id="close">Cancel</button></div>
-<nav aria-label="Platforms"><button data-p="all" aria-pressed="true">All</button><button data-p="x">X</button><button data-p="substack">Substack Notes</button><button data-p="tumblr">Tumblr</button></nav>
+<nav aria-label="Filter by platform">
+<button data-p="all" aria-pressed="true"><svg aria-hidden="true"><use href="#all-mark"/></svg>All</button>
+<button data-p="x" aria-pressed="false" aria-label="X"><svg aria-hidden="true"><use href="#x-mark"/></svg></button>
+<button data-p="substack" aria-pressed="false" aria-label="Substack Notes"><svg aria-hidden="true"><use href="#substack-mark"/></svg>Substack</button>
+<button data-p="tumblr" aria-pressed="false"><svg aria-hidden="true"><use href="#tumblr-mark"/></svg>Tumblr</button>
+</nav>
 <div class="bar"><span id="count" role="status">Loading posts…</span><button id="sort">Newest first ↓</button></div>
 <div id="notice" role="status"></div><section id="feed" aria-label="Timeline"></section>
 <footer><span>Bot Feed / Automated accounts</span><button id="refresh">Refresh ↻</button></footer>

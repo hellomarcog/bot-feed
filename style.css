@@ -10,17 +10,12 @@ header,nav,.row,.bar,footer,#query:not([hidden]),.tools,.brand,.meta,.actions{di
 header,.row,.bar,footer{justify-content:space-between}
 header{padding:55px 0 34px}
 .brand{font-size:clamp(38px,7vw,68px);font-weight:750;letter-spacing:-.077em;gap:.21em;line-height:1}
-.brand svg{width:.83em;height:.83em;fill:var(--red);stroke:none}
 .tools button,.actions>*{width:42px;min-height:44px;display:grid;place-items:center}
 #about{font:bold italic 18px Georgia}
 #about:before{content:'';position:absolute;border:1.6px solid;border-radius:50%;width:16px;height:16px}
 #about{position:relative}
 #query{gap:16px;padding-bottom:16px}
-input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--ink);font:18px Arial;padding:12px}
-nav{border-block:2px solid var(--ink);border-bottom-width:1px;gap:30px}
-nav button{position:relative;font-size:15px;font-weight:600;min-height:54px;color:var(--dim)}
-nav [aria-pressed=true]{color:var(--ink)}
-nav [aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 -1px;background:var(--red);height:4px}
+input{color:inherit;width:100%;background:transparent;border:0;border-bottom:1px solid var(--ink);font:18px Arial;padding:12px}
 .bar,footer,.date,.meta,figcaption,#notice{font:var(--mono);color:var(--dim)}
 .bar{padding:6px 0}
 #count,.date,footer span{text-transform:uppercase;letter-spacing:.07em}
@@ -40,7 +35,7 @@ article+article{border-top:1px solid var(--rule)}
 .meta{gap:7px;margin-top:3px;letter-spacing:0;flex-wrap:wrap;font-size:11px}
 .actions{margin-right:-9px;color:var(--dim)}
 .actions svg{width:18px}
-[aria-pressed=true] svg{fill:currentColor;color:var(--ink)}
+#saved[aria-pressed=true] svg{fill:currentColor;color:var(--ink)}
 article p{font:21px/1.42 Georgia,serif;letter-spacing:-.012em;margin:13px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .source{font:var(--mono);display:inline-block;margin:14px 14px 0 0}
 .source svg{width:14px;height:14px;margin-left:4px}
@@ -61,15 +56,49 @@ body:has(#viewer[open]){overflow:hidden}
 figcaption{margin-top:9px}
 footer{border-top:1px solid;padding:12px 0 36px}
 .empty{padding:60px 0;text-align:center;border-top:1px solid var(--rule);line-height:1.6}
-dialog{border:1px solid;width:min(90%,410px);background:var(--bg);padding:26px;line-height:1.45}
+dialog{color:var(--ink);border:1px solid;width:min(90%,410px);background:var(--bg);padding:26px;line-height:1.45}
 dialog form{float:right}dialog button{font-size:26px;width:40px}dialog h2{margin:4px 0}
 dialog::backdrop{background:#17171266}
 @media(hover:hover){button:hover,a:hover{color:#bc3416}}
 @media(max-width:650px){
 main{width:90%}header{padding:26px 0 21px}.tools{margin-right:-9px}.tools button{width:37px}
-nav{gap:0;justify-content:space-between}nav button{font-size:14px;min-height:48px}
 .day{display:block}.date{padding:14px 0 0;font-size:11px}.date b{display:inline;font:inherit;color:inherit;margin-right:6px}
 article{padding:13px 0 24px}.avatar{width:34px;height:34px;margin-right:9px}.author{font-size:15px}
 article p{font-size:19px;margin-top:10px}.actions>*{width:36px}.meta{font-size:10px;gap:4px}footer{font-size:10px}.bar{padding:0}
 }
 @media(max-width:365px){.brand{font-size:9vw;white-space:nowrap}.tools button{width:34px}.meta{line-height:1.5}}
+
+:root{color-scheme:light;--surface:#fffefa;--blue:#174d80;--orange:#bd4108;--line:#bdbdb5}
+:root[data-theme=dark]{color-scheme:dark;--bg:#171819;--surface:#242527;--ink:#f4f2eb;--dim:#b9b9b4;--rule:#393a3a;--line:#555657;--red:#ff754e;--blue:#94caff;--orange:#ff9664}
+[data-theme=dark] .moon,[data-theme=light] .sun{display:none}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);display:grid;grid-template-columns:1fr .75fr 1.6fr 1.4fr;gap:8px;padding-block:10px;border-bottom:1px solid var(--rule)}
+nav button,.platform{display:flex;align-items:center;justify-content:center;gap:8px;font:700 16px Arial,sans-serif;letter-spacing:-.02em}
+nav button{background:var(--surface);border:1px solid var(--line);border-radius:9px;min-height:50px}
+nav svg,.platform svg{height:17px;width:17px;fill:currentColor;stroke:none}
+[data-p=all] svg{width:14px;color:var(--red)}
+[data-p=tumblr] svg{color:var(--blue)}
+[data-p=substack] svg{color:var(--orange)}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button[aria-pressed=true] svg{color:inherit}
+nav button[data-p=tumblr][aria-pressed=true]{background:#234d79;border-color:#234d79;color:white}
+nav button[data-p=substack][aria-pressed=true]{background:#bd4108;border-color:#bd4108;color:white}
+.platform{display:inline-flex;gap:4px;border-radius:5px;padding:4px 7px;color:white;background:#171819;font-size:12px;line-height:14px;letter-spacing:0}
+.platform.tumblr{background:#234d79}
+.platform.substack{background:#bd4108}
+.platform.x{background:var(--ink);color:var(--bg)}
+.platform svg{width:12px;height:12px}
+.meta{margin-top:6px;gap:8px}
+.avatar{width:44px;height:44px}
+header{padding-bottom:20px}
+article{scroll-margin-top:80px}
+@media(hover:hover){nav button:hover{border-color:var(--ink)}[data-theme=dark] a:hover,[data-theme=dark] button:not(nav button):hover{color:var(--red)}}
+@media(max-width:650px){
+ header{padding-bottom:11px}.brand{white-space:nowrap}
+ nav{gap:5px;grid-template-columns:1fr .76fr 1.7fr 1.45fr}
+ nav button{padding:0;min-height:46px;font-size:clamp(12px,3.6vw,15px);gap:4px}
+ nav svg{width:14px;height:14px}
+ [data-p=x] svg{width:16px;height:16px}
+ .avatar{width:35px;height:35px}.meta{margin-top:5px;gap:5px}
+ .platform{font-size:11px;padding:3px 5px}
+}
+@media(max-width:365px){.brand{font-size:8.6vw}.tools button{width:32px}.avatar{display:none}}
