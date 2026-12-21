@@ -33,3 +33,5 @@ Required fields are platform, numeric ID as a string, ISO publication time inclu
 4. Read back the result. Test a duplicate and an edit in a test branch before enabling automation. For removals, delete the entry from the latest snapshot and stop any pending retries for it. A Git removal does not erase history.
 
 The site is static. Serve index.html, app.js, feed.mjs, style.css and data/ together. A private preview is a snapshot. Configure GitHub Pages separately when ready for publication. No social credentials belong in the browser.
+
+Photos open in a full-screen viewer. The two Tumblr reblog previews use public link-preview images and are flagged preview_only. Remove those image objects from the JSON before public distribution unless separately cleared. Do not assume a client-side display filter makes JSON private.

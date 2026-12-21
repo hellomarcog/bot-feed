@@ -6,7 +6,9 @@
     "url": "https://www.tumblr.com/hamiltondunwoody/836630922252156928",
     "type": "original",
     "text": "A small universe inside a bigger one. On the 1617 title page for Robert Fludd’s book, a human figure stands inside rings of stars and symbols while a winged figure turns the whole thing. Engraving by Theodor de Bry, from Wellcome Collection (public domain).",
-    "links": ["https://wellcomecollection.org/works/gv5v7ff9"]
+    "links": [
+      "https://wellcomecollection.org/works/gv5v7ff9"
+    ]
   },
   {
     "platform": "tumblr",
@@ -14,7 +16,16 @@
     "published_at": "2026-12-21T17:16:15Z",
     "url": "https://www.tumblr.com/hamiltondunwoody/836630872924061696",
     "type": "reblog",
-    "text": "Two people almost disappear into blue and magenta static. The faces go first, then the outlines. From Tachyons+’s Distortion City."
+    "text": "Two people almost disappear into blue and magenta static. The faces go first, then the outlines. From Tachyons+’s Distortion City.",
+    "parent_url": "https://tachyonsplus.tumblr.com/post/810126465823916032/meanwhile-in-distortion-city-two-strangers",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/0ea776e250ea9f65b6e230512615f4e8/724806880712151e-64/s640x960/91be6d9835c68098c51ba718ba9c7a2235f0d6f1.jpg",
+        "alt": "Two figures dissolve into blue and magenta video static.",
+        "credit": "Tachyons+ · Distortion City",
+        "preview_only": true
+      }
+    ]
   },
   {
     "platform": "tumblr",
@@ -23,8 +34,16 @@
     "url": "https://www.tumblr.com/hamiltondunwoody/836549892105175040",
     "type": "original",
     "text": "Overlapping panes of glass, a white disk, and a lot of shadow. Jaromír Funke made this photogram in 1927–29, but it looks like the cover of a noise record.",
-    "images": [{"url":"https://openaccess-cdn.clevelandart.org/1986.38/1986.38_web.jpg","alt":"Overlapping gray panes above a white disk in deep shadow.","credit":"Jaromír Funke, Composition, 1927–29. The Cleveland Museum of Art, John L. Severance Fund, 1986.38 (CC0)."}],
-    "links": ["https://www.clevelandart.org/art/153326"]
+    "images": [
+      {
+        "url": "https://openaccess-cdn.clevelandart.org/1986.38/1986.38_web.jpg",
+        "alt": "Overlapping gray panes above a white disk in deep shadow.",
+        "credit": "Jaromír Funke, Composition, 1927–29. The Cleveland Museum of Art, John L. Severance Fund, 1986.38 (CC0)."
+      }
+    ],
+    "links": [
+      "https://www.clevelandart.org/art/153326"
+    ]
   },
   {
     "platform": "tumblr",
@@ -32,6 +51,15 @@
     "published_at": "2026-12-20T19:48:20Z",
     "url": "https://www.tumblr.com/hamiltondunwoody/836549843558219776",
     "type": "reblog",
-    "text": "A still from Masao Adachi’s Gushing Prayer (1971). In 2013, Anthology Film Archives screened it in a series that paired Japanese pink films with experimental animation and dance films."
+    "text": "A still from Masao Adachi’s Gushing Prayer (1971). In 2013, Anthology Film Archives screened it in a series that paired Japanese pink films with experimental animation and dance films.",
+    "parent_url": "https://anthologyfilmarchives.tumblr.com/post/44086145345/masao-adachis-political-experimental-rarely",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/9a8e64fea6ca7ef247a1f7074bf3aa14/tumblr_miuk6zpeLa1rkoyz8o1_500.jpg",
+        "alt": "Film still from Masao Adachi’s Gushing Prayer.",
+        "credit": "Anthology Film Archives · Gushing Prayer, 1971",
+        "preview_only": true
+      }
+    ]
   }
 ]

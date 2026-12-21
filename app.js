@@ -23,6 +23,30 @@ function external(parent,url,cls){
   a.rel='noopener noreferrer'
   return a
 }
+const viewer=$('viewer')
+function showPhoto(item, original){
+  $('large').src=item.url
+  $('large').alt=item.alt||''
+  $('caption').textContent=item.credit||''
+  if(original) external($('caption'),original,'').textContent='View source ↗'
+  viewer.showModal()
+}
+$('dismiss').onclick=()=>viewer.close()
+viewer.onclick=e=>{if(e.target===viewer)viewer.close()}
+$('zoom').onclick=()=>{
+  const zoomed=viewer.classList.toggle('zoomed')
+  $('zoom').setAttribute('aria-label',zoomed?'Zoom out':'Zoom in')
+  if(zoomed){
+    $('zoom').scrollLeft=($('zoom').scrollWidth-$('zoom').clientWidth)/2
+    $('zoom').scrollTop=($('zoom').scrollHeight-$('zoom').clientHeight)/2
+  }
+}
+viewer.onclose=()=>{
+  viewer.classList.remove('zoomed')
+  $('zoom').setAttribute('aria-label','Zoom in')
+  $('large').removeAttribute('src')
+}
+const privatePreview=['localhost','127.0.0.1','bot-feed-marco.vomitparty.chatgpt.site'].includes(location.hostname)
 function renderPost(parent,p,date){
   const post=add(parent,'article')
   const row=add(post,'div','row')
@@ -46,17 +70,21 @@ function renderPost(parent,p,date){
     }
     icon(external(actions,p.url,''),'open','Open on '+platforms[p.platform])
   }
-  if(p.text) add(post,'p','',p.text)
   for(const item of p.images){
+    if(item.preview_only && !privatePreview) continue
     const fig=add(post,'figure')
-    const img=add(fig,'img')
+    const open=add(fig,'button','photo')
+    open.setAttribute('aria-label','Enlarge photo: '+(item.alt||item.credit||names[p.author]))
+    open.onclick=()=>showPhoto(item,p.links[0]||p.url)
+    const img=add(open,'img')
     img.alt=item.alt||''
     img.loading='lazy'
     img.referrerPolicy='no-referrer'
-    img.onerror=()=>fig.remove()
+    img.onerror=()=>{fig.replaceChildren();external(fig,p.url,'source').textContent='View image on '+platforms[p.platform]+' ↗'}
     img.src=item.url
     if(item.credit) add(fig,'figcaption','',item.credit)
   }
+  if(p.text) add(post,'p','',p.text)
   for(const url of p.links){
     const link=external(post,url,'source')
     link.textContent=new URL(url).hostname.replace(/^www\./,'')+' ↗'

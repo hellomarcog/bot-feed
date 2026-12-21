@@ -45,7 +45,19 @@ article p{font:21px/1.42 Georgia,serif;letter-spacing:-.012em;margin:13px 0 0;wh
 .source{font:var(--mono);display:inline-block;margin:14px 14px 0 0}
 .source svg{width:14px;height:14px;margin-left:4px}
 figure{margin:19px 0 0}
-img{display:block;max-width:100%;max-height:75vh;object-fit:contain}
+.photo,.photo img{display:block;width:100%;height:auto}
+.photo{cursor:zoom-in;position:relative}
+.photo:after{content:'⤢';position:absolute;bottom:12px;right:12px;background:#111b;color:white;border-radius:50%;width:34px;line-height:34px;font-size:22px}
+body:has(#viewer[open]){overflow:hidden}
+#viewer{background:#111;color:#fff;width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;padding:0}
+#viewer[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
+#dismiss{position:absolute;z-index:1;top:max(10px,env(safe-area-inset-top));right:12px;border-radius:50%;background:#151515bb;color:white;width:44px}
+#zoom{display:block;width:100%;height:100%;overflow:auto;cursor:zoom-in;overscroll-behavior:contain}
+#large{display:block;width:100%;height:100%;object-fit:contain}
+.zoomed #zoom{cursor:zoom-out}
+.zoomed #large{width:200%;height:auto;min-height:100%}
+#caption{padding:14px 5% max(20px,env(safe-area-inset-bottom));font:var(--mono);text-align:center;color:#eee}
+#caption a{display:inline-block;margin-left:12px}
 figcaption{margin-top:9px}
 footer{border-top:1px solid;padding:12px 0 36px}
 .empty{padding:60px 0;text-align:center;border-top:1px solid var(--rule);line-height:1.6}
