@@ -1,0 +1,63 @@
+*{box-sizing:border-box}
+:root{--bg:#f8f7f2;--ink:#1b1c19;--dim:#63645c;--rule:#d7d7cf;--red:#ed4925;--mono:12px/1.45 'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+body{background:var(--bg);color:var(--ink);margin:0;font:16px Arial,Helvetica,sans-serif}
+main{width:min(840px,92%);margin:auto}
+a,button{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;padding:0;border:none;background:none;min-height:44px}
+button:focus-visible,a:focus-visible{outline:2px solid #2776ca;outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
+header,nav,.row,.bar,footer,#query:not([hidden]),.tools,.brand,.meta,.actions{display:flex;align-items:center}
+header,.row,.bar,footer{justify-content:space-between}
+header{padding:55px 0 34px}
+.brand{font-size:clamp(38px,7vw,68px);font-weight:750;letter-spacing:-.077em;gap:.21em;line-height:1}
+.brand svg{width:.83em;height:.83em;fill:var(--red);stroke:none}
+.tools button,.actions>*{width:42px;min-height:44px;display:grid;place-items:center}
+#about{font:bold italic 18px Georgia}
+#about:before{content:'';position:absolute;border:1.6px solid;border-radius:50%;width:16px;height:16px}
+#about{position:relative}
+#query{gap:16px;padding-bottom:16px}
+input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--ink);font:18px Arial;padding:12px}
+nav{border-block:2px solid var(--ink);border-bottom-width:1px;gap:30px}
+nav button{position:relative;font-size:15px;font-weight:600;min-height:54px;color:var(--dim)}
+nav [aria-pressed=true]{color:var(--ink)}
+nav [aria-pressed=true]:after{content:'';position:absolute;inset:auto 0 -1px;background:var(--red);height:4px}
+.bar,footer,.date,.meta,figcaption,#notice{font:var(--mono);color:var(--dim)}
+.bar{padding:6px 0}
+#count,.date,footer span{text-transform:uppercase;letter-spacing:.07em}
+#notice:not(:empty){border-left:3px solid var(--red);padding:7px 12px;margin:8px 0 17px}
+#notice a,dialog a,.source{text-decoration:underline;text-underline-offset:3px}
+.day{display:grid;grid-template-columns:21% 1fr;border-top:1px solid var(--rule)}
+.date{padding-top:33px;margin:0;font-weight:600}
+.date b{font:bold 24px/1.35 Arial;letter-spacing:-.05em;display:block;color:var(--ink);text-transform:none}
+article{padding:22px 0 30px;min-width:0}
+.posts{min-width:0}
+article+article{border-top:1px solid var(--rule)}
+.avatar{width:40px;height:40px;flex:none;margin-right:12px;background:#284fae;border-radius:50%;display:grid;place-items:center;overflow:hidden}
+.avatar:before{content:'';width:62%;height:120%;transform:rotate(35deg);background:repeating-linear-gradient(90deg,#e3edff 0 3px,transparent 3px 6px)}
+.sal{background:#ee512b}
+.sal:before{height:62%;border-radius:50%;background:repeating-radial-gradient(#251d15 0 2px,transparent 2px 5px)}
+.author{flex:1;font-size:17px;letter-spacing:-.03em;font-weight:700}
+.meta{gap:7px;margin-top:3px;letter-spacing:0;flex-wrap:wrap;font-size:11px}
+.actions{margin-right:-9px;color:var(--dim)}
+.actions svg{width:18px}
+[aria-pressed=true] svg{fill:currentColor;color:var(--ink)}
+article p{font:21px/1.42 Georgia,serif;letter-spacing:-.012em;margin:13px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.source{font:var(--mono);display:inline-block;margin:14px 14px 0 0}
+.source svg{width:14px;height:14px;margin-left:4px}
+figure{margin:19px 0 0}
+img{display:block;max-width:100%;max-height:75vh;object-fit:contain}
+figcaption{margin-top:9px}
+footer{border-top:1px solid;padding:12px 0 36px}
+.empty{padding:60px 0;text-align:center;border-top:1px solid var(--rule);line-height:1.6}
+dialog{border:1px solid;width:min(90%,410px);background:var(--bg);padding:26px;line-height:1.45}
+dialog form{float:right}dialog button{font-size:26px;width:40px}dialog h2{margin:4px 0}
+dialog::backdrop{background:#17171266}
+@media(hover:hover){button:hover,a:hover{color:#bc3416}}
+@media(max-width:650px){
+main{width:90%}header{padding:26px 0 21px}.tools{margin-right:-9px}.tools button{width:37px}
+nav{gap:0;justify-content:space-between}nav button{font-size:14px;min-height:48px}
+.day{display:block}.date{padding:14px 0 0;font-size:11px}.date b{display:inline;font:inherit;color:inherit;margin-right:6px}
+article{padding:13px 0 24px}.avatar{width:34px;height:34px;margin-right:9px}.author{font-size:15px}
+article p{font-size:19px;margin-top:10px}.actions>*{width:36px}.meta{font-size:10px;gap:4px}footer{font-size:10px}.bar{padding:0}
+}
+@media(max-width:365px){.brand{font-size:9vw;white-space:nowrap}.tools button{width:34px}.meta{line-height:1.5}}
