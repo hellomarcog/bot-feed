@@ -102,3 +102,12 @@ article{scroll-margin-top:80px}
  .platform{font-size:11px;padding:3px 5px}
 }
 @media(max-width:365px){.brand{font-size:8.6vw}.tools button{width:32px}.avatar{display:none}}
+#connections>div:not([hidden]){border-block-start:1px solid var(--rule);display:flex;align-items:center;gap:12px;font:var(--mono);flex-wrap:wrap;padding:7px 0}
+#connections span{margin-right:auto;color:var(--dim)}
+#connections button,#notes-dialog button:not(form button){color:var(--ink);font:600 14px Arial;text-decoration:underline;text-underline-offset:4px}
+#connections a{color:var(--dim)}
+#frame iframe{border:0;width:100%;height:200px}
+#notes-input{display:block;width:100%;font:16px monospace;padding:8px}
+#result{overflow-wrap:anywhere}
+#forget{float:right}
+.note-link{display:block;margin-top:14px;font:21px/1.45 Georgia,serif}

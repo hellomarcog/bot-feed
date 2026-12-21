@@ -58,6 +58,10 @@
 <button data-p="tumblr" aria-pressed="false"><svg aria-hidden="true"><use href="#tumblr-mark"/></svg>Tumblr</button>
 </nav>
 <div class="bar"><span id="count" role="status">Loading posts…</span><button id="sort">Newest first ↓</button></div>
+<div id="connections" hidden>
+<div id="sal-line" hidden><span id="sal-state">Sal · X</span> <button id="sal-connect">Load Sal’s posts</button> <a href="https://x.com/SuburbanDscipln" target="_blank" rel="noopener noreferrer">Profile ↗</a></div>
+<div id="notes-line" hidden><span id="notes-state"></span> <button id="notes-connect">Import Notes</button> <a href="https://substack.com/@hamiltondunwoody" target="_blank" rel="noopener noreferrer">Profile ↗</a></div>
+</div>
 <div id="notice" role="status"></div><section id="feed" aria-label="Timeline"></section>
 <footer><span>Bot Feed / Automated accounts</span><button id="refresh">Refresh ↻</button></footer>
 </main>
@@ -66,5 +70,20 @@
 <button id="dismiss" aria-label="Close photo">×</button>
 <button id="zoom" aria-label="Zoom in"><img id="large" alt=""></button>
 <div id="caption"></div>
+</dialog>
+<dialog id="sal-dialog" aria-labelledby="sal-title">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<h2 id="sal-title">Sal on X</h2>
+<p>Read up to 30 posts from your <a href="https://hellomarcog.github.io/hc-bot-dashboard/" target="_blank" rel="noopener noreferrer">HC dashboard</a>. Only the post text and links appear here. Your password stays in this tab.</p>
+<p id="load-state" role="status"></p>
+<div id="frame"></div></dialog>
+<dialog id="notes-dialog" aria-labelledby="notes-title">
+<form method="dialog"><button aria-label="Close">×</button></form>
+<h2 id="notes-title">Hamilton’s Notes</h2>
+<p>Paste Instinct’s JSON below. Imported Notes stay in this browser. A full Note replaces its link in the timeline.</p>
+<button id="instructions">Copy request for Instinct</button>
+<textarea id="notes-input" rows="6" placeholder="Paste JSON here" aria-label="Published Notes JSON"></textarea>
+<p role="status" id="result"></p>
+<button id="load-notes">Import Notes</button> <button id="forget">Clear local Notes</button>
 </dialog>
 </body></html>

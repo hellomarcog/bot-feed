@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aefArWqy0u+3ssHUQ0bGbh2V57UDM+mQSXPHEBta1Dw='; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read Sal’s encrypted dashboard locally</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui;color:#202020}
+@media(prefers-color-scheme: dark){body{color:#eee}}
+body.dark{color:#eee}body.light{color:#202020}
+input,button{display:block;font:16px system-ui;width:100%;padding:10px;border-radius:7px;border:1px solid #888;background:transparent;color:inherit;margin-top:8px}
+button{background:#214e80;color:white;cursor:pointer;border:0;font-weight:600}
+button:disabled{opacity:.6}p{margin:4px 0} [hidden]{display:none}
+</style></head><body>
+<label for="pw">HC dashboard password</label>
+<input type="password" id="pw" autocomplete="off" disabled>
+<button id="unlock" disabled>Unlock Sal’s posts</button>
+<p id="status" role="status">Waiting for the encrypted file…</p>
+<script>// This frame has no network permissions. Only confirmed post fields leave it.
+const pw=document.getElementById('pw'),button=document.getElementById('unlock')
+const statusLine=document.getElementById('status')
+let keyMaterial, snapshot, running=false
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+function send(data){parent.postMessage(data,new URL(location.href).origin)}
+async function load(){
+  if(running || !snapshot) return
+  running=true
+  button.disabled=true
+  try{
+    if(!keyMaterial){
+      if(!pw.value)return
+      const raw=new TextEncoder().encode(pw.value)
+      pw.value=''
+      keyMaterial=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey'])
+      raw.fill(0)
+    }
+    const blob=snapshot
+    if(blob.v!==1 || blob.kdf!=='PBKDF2-SHA256' || blob.iterations!==600000)throw Error()
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(blob.salt),iterations:blob.iterations},keyMaterial,{name:'AES-GCM',length:256},false,['decrypt'])
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(blob.iv)},key,bytes(blob.data))
+    const data=JSON.parse(new TextDecoder().decode(plain))
+    new Uint8Array(plain).fill(0)
+    if(data.handle!=='SuburbanDscipln'||!Array.isArray(data.posts)) throw Error()
+    const posts=data.posts.filter(p=>typeof p.id==='string'&&/^\d{17,20}$/.test(p.id)&&typeof p.text==='string')
+      .map(({id,text,photo})=>({id,text,photo:photo===true}))
+    if(!posts.length&&data.posts.length)throw Error()
+    send({type:'sal-posts',posts})
+    statusLine.textContent='Unlocked for this tab.'
+  }catch{
+    keyMaterial=null
+    statusLine.textContent='Could not open the dashboard. Check your password or refresh.'
+    send({type:'sal-locked'})
+  }finally{running=false;button.disabled=false}
+}
+button.onclick=load
+pw.onkeydown=e=>{if(e.key==='Enter')load()}
+window.addEventListener('message',event=>{
+  if(event.source!==parent||event.origin!==new URL(location.href).origin||event.data?.type!=='sal-data')return
+  snapshot=event.data.blob
+  document.body.className=event.data.theme
+  pw.disabled=false
+  button.disabled=false
+  if(keyMaterial)load()
+  else statusLine.textContent='Only used on this device. Closing or reloading the page locks it.'
+})
+
+statusLine.textContent='Waiting for dashboard data…'
+</script></body></html>

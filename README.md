@@ -35,3 +35,9 @@ Required fields are platform, numeric ID as a string, ISO publication time inclu
 The site is static. Serve index.html, app.js, feed.mjs, style.css and data/ together. A private preview is a snapshot. Configure GitHub Pages separately when ready for publication. No social credentials belong in the browser.
 
 Photos open in a full-screen viewer. The two Tumblr reblog previews use public link-preview images and are flagged preview_only. Remove those image objects from the JSON before public distribution unless separately cleared. Do not assume a client-side display filter makes JSON private.
+
+## Private preview sources
+
+The X tab has an optional browser-local HC reader for the private preview. It fetches the existing dashboard ciphertext without cookies. A sandboxed, network-disabled frame uses Web Crypto with the same format as HC. Only the latest snapshot's IDs, published text and photo flags leave that frame. No password or dashboard analytics belong in the repo, logs or local storage. Reload or Lock clears this reader. Review sal-reader.html before deployment and do not grant an external publisher write access to the deployed reader code. Keep publisher writes separate from this trusted private deployment. Photos on X link out. This is a personal reader, not the public X exporter.
+
+The Substack tab lists six historical permalinks with editorial topic labels and day-level dates. No Note bodies are bundled. A local JSON import accepts an array of {url, text, published_at} from Instinct (Hamilton URLs only, ISO timezone required). Imports persist only in this browser. Public entries in data/hamilton.json supersede local copies. Run node test.mjs and node test-sal.mjs from the repository root. The latter uses a synthetic snapshot only. The private deployment is a separate snapshot, not a GitHub polling service.

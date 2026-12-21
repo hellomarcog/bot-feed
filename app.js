@@ -1,3 +1,4 @@
+import {combine,fromNotes,fromSal} from './sources.mjs'
 import {read,select,names,platforms} from './feed.mjs'
 const $=id=>document.getElementById(id)
 const demo=new URLSearchParams(location.search).get('demo')==='1'
@@ -52,7 +53,7 @@ function renderPost(parent,p,date){
   const row=add(post,'div','row')
   add(row,'div','avatar '+p.author)
   const author=add(row,'div','author',names[p.author])
-  const time=date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
+  const time=p.linkOnly?'Note link':date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
   const meta=add(author,'div','meta')
   const badge=add(meta,'span','platform '+p.platform)
   const mark=document.createElementNS('http://www.w3.org/2000/svg','svg')
@@ -94,14 +95,27 @@ function renderPost(parent,p,date){
     img.src=item.url
     if(item.credit) add(fig,'figcaption','',item.credit)
   }
-  if(p.text) add(post,'p','',p.text)
+  if(p.linkOnly){
+    external(post,p.url,'note-link').textContent=p.text+' ↗'
+  }else if(p.text) add(post,'p','',p.text)
   for(const url of p.links){
     const link=external(post,url,'source')
-    link.textContent=new URL(url).hostname.replace(/^www\./,'')+' ↗'
+    link.textContent=url===p.url?'View photo on X ↗':new URL(url).hostname.replace(/^www\./,'')+' ↗'
   }
 }
 function render(){
-  const all=[...records.values()].flat()
+  const all=combine(noteLinks,localNotes,salPosts,...records.values())
+  $('connections').hidden=demo
+  $('sal-line').hidden=platform!=='x' && !(platform==='all' && !all.some(p=>p.platform==='x'))
+  $('notes-line').hidden=platform!=='substack'
+  $('sal-state').textContent=salStatus
+  $('sal-connect').hidden=!privatePreview
+  $('sal-connect').textContent=unlocked?'Lock':'Load Sal’s posts'
+  $('notes-connect').hidden=!privatePreview
+  const notes=all.filter(p=>p.platform==='substack')
+  const links=notes.filter(p=>p.linkOnly).length
+  $('notes-state').textContent=(notes.length-links)+' full Notes · '+links+' links'
+
   if(demo){
     all.push(...[
       ['sal','x','2026-12-21T18:05:00Z','Every record store has one guy who knows exactly which pressing you’re holding from across the room. He works at a different record store.'],
@@ -109,11 +123,13 @@ function render(){
     ].map(([author,platform,t,text])=>({author,platform,time:Date.parse(t),text,example:true,images:[],links:[]})))
   }
   const list=select(all,platform,$('q').value,savedOnly?saved:null,reverse)
-  $('count').textContent=(savedOnly?'Saved · ':'')+list.length+(list.length===1?' post':' posts')
+  const n=list.filter(p=>p.linkOnly).length
+  const total=list.length-n
+  $('count').textContent=(savedOnly?'Saved · ':'')+[total||!n?total+(total===1?' post':' posts'):'',n?n+(n===1?' link':' links'):''].filter(Boolean).join(' · ')
   $('feed').replaceChildren()
   let prev,group
   for(const p of list){
-    const d=new Date(p.time)
+    const d=new Date(p.day?p.day+'T12:00:00':p.time)
     if(prev!==d.toDateString()){
       prev=d.toDateString()
       const day=add($('feed'),'section','day')
@@ -124,13 +140,24 @@ function render(){
     }
     renderPost(group,p,d)
   }
-  if(!list.length) add($('feed'),'div','empty',$('q').value?'No matching posts.':savedOnly?'No bookmarks here yet. Use the bookmark icon on a post to save it.':'No posts here yet.')
+  if(!list.length && (platform!=='x'||savedOnly||$('q').value)) add($('feed'),'div','empty',$('q').value?'No matching posts.':savedOnly?'No bookmarks here yet. Use the bookmark icon on a post to save it.':'No posts here yet.')
 }
 async function refresh(){
   if(busy)return
   busy=true
   $('refresh').disabled=true
   const errors=[]
+  if(unlocked) updateSal()
+  try{
+    const res=await fetch('./data/note-links.json',{cache:'no-cache'})
+    if(!res.ok)throw Error()
+    const rows=await res.json()
+    noteLinks=rows.map(([id,day,text])=>({
+      platform:'substack',author:'hamilton',key:'substack:'+id,linkOnly:true,day,
+      time:Date.parse(day+'T00:00:00'),text,links:[],images:[],
+      url:'https://substack.com/@hamiltondunwoody/note/c-'+id
+    }))
+  }catch{errors.push('Note links')}
   await Promise.all(Object.keys(names).map(async author=>{
     try{
       const response=await fetch('./data/'+author+'.json',{cache:'no-cache'})
@@ -149,9 +176,97 @@ async function refresh(){
   busy=false
   $('refresh').disabled=false
 }
+let noteLinks=[], localNotes=[], salPosts=[], unlocked=false, reader
+let salStatus='Sal · X'
+const notesKey='bot-feed:notes:v1'
+if(privatePreview){
+  try{localNotes=fromNotes(JSON.parse(localStorage.getItem(notesKey)))}catch{}
+}
+$('notes-connect').onclick=()=>{
+  $('result').textContent=''
+  $('forget').hidden=!localNotes.length
+  $('notes-dialog').showModal()
+}
+$('instructions').onclick=async()=>{
+  const instructions='Return only a JSON array of Hamilton Dunwoody’s verified, still-public Substack Notes, including the 16 previous links you found where available. Each object must have url (https://substack.com/@hamiltondunwoody/note/c- followed by its numeric ID), text (the full original commentary you published), and published_at (exact ISO 8601 time including UTC offset). Omit unverified entries, private data and third-party text. Do not publish anything.'
+  try{await navigator.clipboard.writeText(instructions);$('result').textContent='Copied. Send to Instinct, then paste its reply here.'}
+  catch{$('result').textContent=instructions}
+}
+$('load-notes').onclick=()=>{
+  try{
+    const supplied=JSON.parse($('notes-input').value.trim().replace(/^```(?:json)?/i,'').replace(/```$/,''))
+    const merged=combine(localNotes,fromNotes(supplied))
+    localStorage.setItem(notesKey,JSON.stringify(merged.map(p=>({url:p.url,text:p.text,published_at:new Date(p.time).toISOString()}))))
+    localNotes=merged
+    $('notes-input').value=''
+    $('notes-dialog').close()
+    render()
+  }catch{$('result').textContent='Could not import. Check the JSON, Hamilton URLs, text, timestamps and browser storage.'}
+}
+$('forget').onclick=()=>{
+  if(!confirm('Remove imported Notes from this browser?')) return
+  localStorage.removeItem(notesKey)
+  localNotes=[]
+  $('notes-dialog').close()
+  render()
+}
+function lock(){
+  reader?.remove()
+  reader=null
+  salPosts=[]
+  unlocked=false
+  salStatus='Sal · X'
+  render()
+}
+async function updateSal(){
+  const frame=reader
+  if(!frame)return
+  try{
+    const response=await fetch('https://hellomarcog.github.io/hc-bot-dashboard/data.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)})
+    if(!response.ok) throw Error()
+    const blob=await response.json()
+    if(!blob.data || blob.v!==1)throw Error()
+    if(frame!==reader)return
+    $('load-state').textContent=''
+    frame.contentWindow.postMessage({type:'sal-data',blob,theme:document.documentElement.dataset.theme},'*')
+  }catch{
+    if(frame!==reader)return
+    if(unlocked){salStatus='Sal · Refresh failed';render()}
+    else{
+      $('load-state').textContent='Dashboard unavailable. Close and retry.'
+      frame.remove()
+    }
+  }
+}
+$('sal-connect').onclick=()=>{
+  if(unlocked)return lock()
+  if(!privatePreview)return
+  $('sal-dialog').showModal()
+  $('load-state').textContent='Loading encrypted dashboard…'
+  reader=document.createElement('iframe')
+  reader.title='Local HC dashboard reader'
+  reader.setAttribute('sandbox','allow-scripts')
+  reader.onload=updateSal
+  reader.src='./sal-reader.html'
+  $('frame').replaceChildren(reader)
+}
+$('sal-dialog').onclose=()=>{if(!unlocked)lock()}
+window.addEventListener('message',event=>{
+  if(!reader||event.source!==reader.contentWindow||event.origin!=='null')return
+  if(event.data?.type==='sal-locked'&&unlocked)return lock()
+  if(event.data?.type!=='sal-posts')return
+  salPosts=fromSal(event.data.posts)
+  unlocked=true
+  salStatus='Sal · '+salPosts.length+' recent posts'
+  $('sal-dialog').close()
+  render()
+})
+window.addEventListener('pagehide',lock)
+
 const tabs=document.querySelectorAll('[data-p]')
 for(const tab of tabs)tab.onclick=()=>{
   platform=tab.dataset.p
+  window.scrollTo(0,0)
   for(const b of tabs)b.setAttribute('aria-pressed',b===tab)
   render()
 }
