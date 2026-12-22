@@ -3,9 +3,7 @@ import {fromNotes,fromSal} from './sources.mjs'
 
 // Only publisher-confirmed records belong in these optional, read-only feeds.
 export const sources = {
-  tumblr:'./latest/tumblr',
-  x:'./latest/x',
-  substack:'./latest/substack'
+  tumblr:'https://raw.githubusercontent.com/hellomarcog/bot-feed/main/data/tumblr.json'
 }
 
 export function tumblrPost(url,date,description){
@@ -56,5 +54,5 @@ export async function pull(platform,url){
   const response=await fetch(url,{cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)})
   if(response.status===204||response.status===404)return null
   if(!response.ok)throw Error('Source unavailable')
-  return platform==='tumblr'?parseTumblr(await response.text()):confirmed(platform,await response.json())
+  return platform==='tumblr'?read('hamilton',await response.json()):confirmed(platform,await response.json())
 }

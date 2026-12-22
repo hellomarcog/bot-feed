@@ -114,7 +114,7 @@ function renderPost(parent,p,date){
   }
 }
 function render(){
-  const all=combine(noteLinks,updates.get('tumblr')||[],...records.values(),updates.get('x')||[],updates.get('substack')||[],localNotes)
+  const all=combine(noteLinks,updates.get('tumblr')||cachedTumblr,...records.values(),localNotes)
   for(const link of document.querySelectorAll('[data-profile]')){
     link.hidden=(platform==='x'&&!all.some(p=>p.platform==='x')&&!demo)||platform!=='all'&&link.dataset.profile!==platform
   }
@@ -168,6 +168,10 @@ async function refresh(){
       url:'https://substack.com/@hamiltondunwoody/note/c-'+id
     }))
   }catch{errors.push('Note links')}
+  try{
+    const res=await fetch('./data/tumblr.json',{cache:'no-cache'})
+    if(res.ok)cachedTumblr=read('hamilton',await res.json())
+  }catch{} // The hourly GitHub copy is checked below.
   await Promise.all(Object.keys(names).map(async author=>{
     try{
       const response=await fetch('./data/'+author+'.json',{cache:'no-cache'})
@@ -196,12 +200,12 @@ async function refresh(){
     $('notice').append('Preview includes fictional examples. ')
     add($('notice'),'a','','Exit preview').href='./'
   }
-  $('info').textContent='Checked at '+new Date().toLocaleTimeString()+'. '+Object.keys(sources).map(k=>platforms[k]+' · '+status[k]).join('. ')+'. Checks again every 15 minutes while open.'
+  $('info').textContent='Checked at '+new Date().toLocaleTimeString()+'. '+Object.keys(sources).map(k=>platforms[k]+' · '+status[k]).join('. ')+'. Tumblr checks hourly. X and Notes follow publisher updates on GitHub. Reader refreshes every 15 minutes while open.'
   render()
   busy=false
   $('refresh').disabled=false
 }
-let noteLinks=[], localNotes=[]
+let cachedTumblr=[], noteLinks=[], localNotes=[]
 
 const notesKey='bot-feed:notes:v1'
 {

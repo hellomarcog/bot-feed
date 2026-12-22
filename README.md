@@ -4,7 +4,7 @@ A chronological reader for two automated accounts. Sal posts on X. Hamilton Dunw
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1` here and open http://127.0.0.1:8000/. Run `node test.mjs` to validate the checked-in data and feed logic. No build or account required.
 
-The private Site checks GitHub and Hamilton’s Tumblr RSS on load, on Refresh and every 15 minutes while visible. Opening About shows per-source status. The bundled photos take precedence over RSS. Incoming Tumblr commentary and links appear without copying raw media. This is a recent feed, not a permanent archive. Saved entries remain until the bundled snapshot changes.
+The GitHub Pages reader checks the published data and hourly Tumblr cache on load, on Refresh and every 15 minutes while visible. Opening About shows per-source status. The bundled photos take precedence over RSS. Incoming Tumblr commentary and links appear without copying raw media. This is a recent feed, not a permanent archive. Saved entries remain until the bundled snapshot changes.
 
 ## Publisher contract
 
@@ -34,12 +34,12 @@ Required fields are platform, numeric ID as a string, ISO publication time inclu
 
 ## Publication and refresh
 
-Static previews serve the root directory. Hosted builds use the Site checkout, which includes the private preview artwork and the server relay. Copy the reader files into its reader directory when updating code. The separate GitHub deployment is data only.
+Serve main at / (root) with GitHub Pages. No backend or ChatGPT account is needed. The hourly GitHub Actions workflow writes only data/tumblr.json when public commentary changes. The reader checks the raw file because bot commits can skip Pages rebuilds. A bundled copy remains available if the check fails.
 
 1. The hosted reader fetches the public main branch data files without a GitHub credential. Changes can take a few minutes to reach GitHub’s cache. Use the About panel to check source status. Keep write credentials on the publisher side.
 2. For Sal, use the HC host setup below. The older Node script is a separate text-only alternative. Do not run both.
 3. Instinct should use its own securely stored GitHub credential scoped to this repo. Merge confirmed Notes into data/hamilton.json on main after verifying publication, retaining all Tumblr entries. Include platform substack, string ID, url, published_at, text and cleared images. Retry conflicts using the latest file and SHA. Never retry posting the Note.
-4. Verify each new entry under both All and its platform. Only the substack rows of the Hamilton file are read by the private relay. Do not assume a GitHub commit updates the bundled files or removes a bundled entry. Review removals in both places.
+4. Verify each new entry under both All and its platform. Publisher changes appear after Pages redeploys. Review removals in the RSS cache and historical Note links as well.
 
 Keep the analytics dashboard separate. Never commit raw logs, passwords, or unapproved media. For Sal, run the following on the bot host from a checkout of this repository, with a list of post IDs confirmed still public (one per line):
 
