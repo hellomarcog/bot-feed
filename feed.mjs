@@ -11,7 +11,8 @@ export function publicImages(items){
   const out=new Map()
   for(const item of items){
     if(!item||item.preview_only) continue
-    const url=safe(typeof item==='string'?item:item.url)
+    const src=typeof item==='string'?item:item.url
+    const url=typeof src==='string' && /^\.\/media\/[0-9]{17,20}\.jpeg$/.test(src) ? src : safe(src)
     if(url) out.set(url,{url,alt:typeof item.alt==='string'?item.alt:'',credit:typeof item.credit==='string'?item.credit:''})
   }
   return [...out.values()]
