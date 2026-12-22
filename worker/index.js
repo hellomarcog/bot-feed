@@ -3,16 +3,11 @@ const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nos
 function reply(body,type='text/plain',status=200){
   return new Response(body,{status,headers:{...headers,'Content-Type':type}})
 }
-async function latest(key,env){
+async function latest(key){
   const isBlog=key==='tumblr'
-  if(!isBlog&&!env.FEED_READER_TOKEN)return reply(null,'text/plain',204)
   const file=key==='x'?'sal':'hamilton'
-  const url=isBlog?rss:'https://api.github.com/repos/hellomarcog/bot-feed/contents/data/'+file+'.json?ref=main'
+  const url=isBlog?rss:'https://raw.githubusercontent.com/hellomarcog/bot-feed/main/data/'+file+'.json'
   const requestHeaders={'User-Agent':'Bot-Feed/1.0'}
-  if(!isBlog){
-    requestHeaders.Accept='application/vnd.github.raw+json'
-    requestHeaders.Authorization='Bearer '+env.FEED_READER_TOKEN
-  }
   const res=await fetch(url,{headers:requestHeaders,redirect:'error',signal:AbortSignal.timeout(9500)})
   if(!res.ok)throw Error('Feed unavailable')
   const body=await res.text()
@@ -34,7 +29,7 @@ export default {
     const path=new URL(request.url).pathname
     const route=/^\/latest\/(tumblr|x|substack)$/.exec(path)
     if(route){
-      try{return await latest(route[1],env)}
+      try{return await latest(route[1])}
       catch{return reply('Source unavailable','text/plain',502)}
     }
     const asset=assets[path==='/'?'/index.html':path]
