@@ -1,5 +1,5 @@
 import {combine,fromNotes} from './sources.mjs'
-import {read,select,names,platforms} from './feed.mjs'
+import {read,select,names,platforms,safe,publicImages} from './feed.mjs'
 const $=id=>document.getElementById(id)
 const demo=new URLSearchParams(location.search).get('demo')==='1'
 const records=new Map()
@@ -47,6 +47,7 @@ viewer.onclose=()=>{
   $('zoom').setAttribute('aria-label','Zoom in')
   $('large').removeAttribute('src')
 }
+let artwork={}
 function renderPost(parent,p,date){
   const post=add(parent,'article')
   const row=add(post,'div','row')
@@ -81,19 +82,26 @@ function renderPost(parent,p,date){
     }
     icon(external(actions,p.url,''),'open','Open on '+platforms[p.platform])
   }
-  for(const item of p.images){
+  const preview=artwork[p.key]
+  const previewLink=safe(preview?.source)
+  const images=p.images.length?p.images:publicImages(preview?.images)
+  for(const item of images){
     if(item.preview_only) continue
     const fig=add(post,'figure')
     const open=add(fig,'button','photo')
     open.setAttribute('aria-label','Enlarge photo: '+(item.alt||item.credit||names[p.author]))
-    open.onclick=()=>showPhoto(item,p.links[0]||p.url)
+    open.onclick=()=>showPhoto(item,(!p.images.length&&previewLink)||p.links[0]||p.url)
     const img=add(open,'img')
     img.alt=item.alt||''
     img.loading='lazy'
     img.referrerPolicy='no-referrer'
     img.onerror=()=>{fig.replaceChildren();external(fig,p.url,'source').textContent='View image on '+platforms[p.platform]+' ↗'}
     img.src=item.url
-    if(item.credit) add(fig,'figcaption','',item.credit)
+    if(item.credit){
+      const caption=add(fig,'figcaption')
+      if(!p.images.length&&previewLink)external(caption,previewLink,'credit').textContent=item.credit+' ↗'
+      else caption.textContent=item.credit
+    }
   }
   if(p.linkOnly){
     external(post,p.url,'note-link').textContent=p.text+' ↗'
@@ -141,6 +149,12 @@ async function refresh(){
   busy=true
   $('refresh').disabled=true
   const errors=[]
+  try{
+    const response=await fetch('./data/link-images.json',{cache:'no-cache'})
+    if(response.ok)artwork=await response.json()
+    else if(response.status===404)artwork={}
+    else throw Error()
+  }catch{errors.push('image previews')}
 
   try{
     const res=await fetch('./data/note-links.json',{cache:'no-cache'})

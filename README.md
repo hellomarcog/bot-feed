@@ -45,3 +45,5 @@ node export-sal.mjs /path/to/logs/x_posts.jsonl /path/to/approved-ids.txt > /tmp
 This produces a candidate snapshot for review, without publishing. To include photos, supply a third argument, the path to a JSON object mapping X post IDs to arrays of cleared public HTTPS image URLs or image objects. Only publicly hosted media can render. Review the output before merging into data/sal.json. Preserve prior approved posts and remove withdrawn ones.
 
 For Hamilton Notes use the publisher contract above. A local Notes import under About can preview images and text in one browser. Links in data/note-links.json are topic summaries, replaced by confirmed posts on matching platform and ID. Do not bundle unapproved URLs even if the interface would hide them.
+
+Optional data/link-images.json maps platform:id to {source, images} for credited previews. Native media takes priority. The private preview manifest is excluded from this repository. Omit it from public builds unless the images are cleared for public use.
