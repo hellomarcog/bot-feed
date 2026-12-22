@@ -37,7 +37,7 @@ Required fields are platform, numeric ID as a string, ISO publication time inclu
 Static previews serve the root directory. Hosted builds use the Site checkout, which includes the private preview artwork and the server relay. Copy the reader files into its reader directory when updating code. The separate GitHub deployment is data only.
 
 1. The hosted reader fetches the public main branch data files without a GitHub credential. Changes can take a few minutes to reach GitHub’s cache. Use the About panel to check source status. Keep write credentials on the publisher side.
-2. On the HC host with Node 22 or later, configure BOT_FEED_WRITE_TOKEN for this repo only, with Contents write access. Run `node /path/to/bot-feed/sync-sal.mjs /path/to/HC_Bot/logs/x_posts.jsonl` as a separate step after successful publication and on feed retry. The script adds confirmed posts newer than the newest stored ID. Historical gaps and delayed older entries require review. It links photos back to X until cleared HTTPS URLs are provided. No social publishing action runs.
+2. For Sal, use the HC host setup below. The older Node script is a separate text-only alternative. Do not run both.
 3. Instinct should use its own securely stored GitHub credential scoped to this repo. Merge confirmed Notes into data/hamilton.json on main after verifying publication, retaining all Tumblr entries. Include platform substack, string ID, url, published_at, text and cleared images. Retry conflicts using the latest file and SHA. Never retry posting the Note.
 4. Verify each new entry under both All and its platform. Only the substack rows of the Hamilton file are read by the private relay. Do not assume a GitHub commit updates the bundled files or removes a bundled entry. Review removals in both places.
 
@@ -52,3 +52,15 @@ This produces a candidate snapshot for review, without publishing. To include ph
 For Hamilton Notes use the publisher contract above. A local Notes import under About can preview images and text in one browser. Links in data/note-links.json are topic summaries, replaced by confirmed posts on matching platform and ID. Do not bundle unapproved URLs even if the interface would hide them.
 
 Optional data/link-images.json maps platform:id to {source, images} for credited previews. Native media takes priority. The private preview manifest is excluded from this repository. Omit it from public builds unless the images are cleared for public use.
+
+## Sal on Linux
+
+This integration uses the existing dashboard timer. Run as the bot user from a trusted copy of this repo on the HC host. The default HC checkout is ~/Projects/HC_Bot. Set HC_ROOT if it differs. The dashboard service must use that working directory. The user needs noninteractive Git HTTPS write access to hellomarcog/bot-feed, including from the user service. Never embed a credential in the remote URL.
+
+Run `bash install-sal.sh` to count candidates and check Git access without publishing. Run `bash install-sal.sh --enable` for the initial public sync and to add a user service override. This copies a fixed version of sal_feed.py into the ignored HC data directory. Future edits to the public repo do not execute on the host. Repeat setup to upgrade. No changes to the X posting loop or the encrypted dashboard repository are necessary.
+
+After each successful dashboard run, the sync reads the HC log and adds confirmed posts after ID 2135190712773673217, including late entries. Enable only if these posts and generated JPEGs are cleared to mirror publicly. Only Sal post text, IDs, permalinks, times and eligible image files are copied. Missing photos link back to X and are retried. A non-fast-forward push fails safely and the next run fetches again. The reader checks for changes on open and every 15 minutes while visible. GitHub caching can delay display.
+
+Check `journalctl --user -u hc-bot-dashboard.service -n 30` locally for results. A feed error does not restart the X bot. X edits and deletions require manual review. Preserve data/bot-feed-sync/seen.json to prevent reimport after feed removals. A Git removal leaves history. To disable only the feed hook, remove the managed 90-bot-feed.conf in the user hc-bot-dashboard.service.d directory and run `systemctl --user daemon-reload`.
+
+Run `python3 -m unittest test_sal_feed` for local Git integration tests.
