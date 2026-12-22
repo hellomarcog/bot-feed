@@ -5,25 +5,18 @@
 <style>body{margin:0}iframe{display:block;max-width:100%!important;margin:0 auto!important}</style>
 <body>
 <script>
-const match=/^#(substack|tumblr):(\d{1,25})$/.exec(location.hash)
+const match=/^#(substack):(\d{1,25})$/.exec(location.hash)
 if(match&&window.parent!==window){
-  const [,platform,id]=match
+  const [,,id]=match
   const box=document.createElement('div')
   const script=document.createElement('script')
-  if(platform==='tumblr'){
-    box.className='tumblr-post'
-    box.dataset.href='https://embed.tumblr.com/embed/post/t:IXTUJ9GXXJUm11rIIigVZw/'+id+'/v2'
-    box.dataset.width=String(Math.min(540,document.documentElement.clientWidth))
-    script.src='https://assets.tumblr.com/post.js'
-  }else{
-    box.className='substack-post-embed'
-    const a=document.createElement('a')
-    a.setAttribute('data-comment-link','')
-    a.href='https://substack.com/@hamiltondunwoody/note/c-'+id
-    a.textContent='Read on Substack'
-    box.append(a)
-    script.src='https://substack.com/embedjs/embed.js'
-  }
+  box.className='substack-post-embed'
+  const a=document.createElement('a')
+  a.setAttribute('data-comment-link','')
+  a.href='https://substack.com/@hamiltondunwoody/note/c-'+id
+  a.textContent='Read on Substack'
+  box.append(a)
+  script.src='https://substack.com/embedjs/embed.js'
   function reportHeight(){
     const frame=document.querySelector('iframe')
     if(frame&&getComputedStyle(frame).visibility!=='hidden'){

@@ -62,9 +62,23 @@ function embedPost(post,p){
   if(p.example||!/^substack:\d+$/.test(p.key)&&!(p.type==='reblog'&&/^tumblr:\d+$/.test(p.key)))return
   const frame=add(post,'iframe','post-embed')
   frame.title='Original post on '+platforms[p.platform]
+  frame.loading='lazy'
+  const album=artwork[p.key]?.album
+  if(p.platform==='substack'&&/^\d+$/.test(album)){
+    frame.title='Bandcamp album · '+p.text
+    frame.style.cssText='height:auto;aspect-ratio:1;margin-top:16px'
+    frame.src='https://bandcamp.com/EmbeddedPlayer/album='+album+'/size=large/bgcol=ffffff/linkcol=0687f5/minimal=true/transparent=true/'
+    return
+  }
+  if(p.platform==='tumblr'){
+    const width=Math.max(280,Math.min(post.clientWidth,540))
+    frame.style.height='min(740px, 85vh)'
+    frame.style.marginTop='16px'
+    frame.src='https://embed.tumblr.com/embed/post/t:IXTUJ9GXXJUm11rIIigVZw/'+p.key.split(':')[1]+'/v2?width='+width+'&language=en_US'
+    return
+  }
   frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
   frame.referrerPolicy='no-referrer'
-  frame.loading='lazy'
   frame.src='./embed.html#'+p.key
 }
 function renderPost(parent,p,date){
