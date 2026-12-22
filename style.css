@@ -106,8 +106,18 @@ article{scroll-margin-top:80px}
 #connections span{margin-right:auto;color:var(--dim)}
 #connections button,#notes-dialog button:not(form button){color:var(--ink);font:600 14px Arial;text-decoration:underline;text-underline-offset:4px}
 #connections a{color:var(--dim)}
-#frame iframe{border:0;width:100%;height:200px}
 #notes-input{display:block;width:100%;font:16px monospace;padding:8px}
 #result{overflow-wrap:anywhere}
 #forget{float:right}
 .note-link{display:block;margin-top:14px;font:21px/1.45 Georgia,serif}
+#connections{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:0 0 14px;font:600 14px/1.55 Arial}
+#connections a{border-bottom:1px solid var(--rule)}
+#connections a[data-profile=substack]{color:var(--orange)}
+#connections a[data-profile=tumblr]{color:var(--blue)}
+#x-live{padding:22px 0;border-top:1px solid var(--rule);line-height:1.5}
+#x-live h2{margin:0}#x-live span{font:var(--mono);color:var(--dim)}
+#x-live a,#notes-connect{text-decoration:underline;text-underline-offset:4px;font-weight:600}
+a.platform:hover{color:white;text-decoration:underline}
+a.platform.x:hover{color:var(--bg)}
+@media(max-width:400px){#connections{gap:13px;font-size:13px}#x-live a{font-size:14px}}
+#connections:not(:has(a:not([hidden]))){display:none}

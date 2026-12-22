@@ -32,12 +32,16 @@ Required fields are platform, numeric ID as a string, ISO publication time inclu
 3. Write against that SHA. On conflict, reread and merge again. Retry transient failures with backoff. Retry only the feed update. Never call the social publisher during a retry.
 4. Read back the result. Test a duplicate and an edit in a test branch before enabling automation. For removals, delete the entry from the latest snapshot and stop any pending retries for it. A Git removal does not erase history.
 
-The site is static. Serve index.html, app.js, feed.mjs, style.css and data/ together. A private preview is a snapshot. Configure GitHub Pages separately when ready for publication. No social credentials belong in the browser.
+## Publication and refresh
 
-Photos open in a full-screen viewer. The two Tumblr reblog previews use public link-preview images and are flagged preview_only. Remove those image objects from the JSON before public distribution unless separately cleared. Do not assume a client-side display filter makes JSON private.
+Serve index.html, app.js, style.css, sources.mjs, feed.mjs and data/ together. The live site is a separate deployment. GitHub commits alone do not update it. Refresh rechecks deployed JSON every 15 minutes while the page is visible. No automatic bot-to-site delivery is running.
 
-## Private preview sources
+The X tab links to Sal until public records are available. Keep the analytics dashboard separate. Never commit raw logs, passwords, or unapproved media. For Sal, run the following on the bot host from a checkout of this repository, with a list of post IDs confirmed still public (one per line):
 
-The X tab has an optional browser-local HC reader for the private preview. It fetches the existing dashboard ciphertext without cookies. A sandboxed, network-disabled frame uses Web Crypto with the same format as HC. Only the latest snapshot's IDs, published text and photo flags leave that frame. No password or dashboard analytics belong in the repo, logs or local storage. Reload or Lock clears this reader. Review sal-reader.html before deployment and do not grant an external publisher write access to the deployed reader code. Keep publisher writes separate from this trusted private deployment. Photos on X link out. This is a personal reader, not the public X exporter.
+```sh
+node export-sal.mjs /path/to/logs/x_posts.jsonl /path/to/approved-ids.txt > /tmp/sal-review.json
+```
 
-The Substack tab lists six historical permalinks with editorial topic labels and day-level dates. No Note bodies are bundled. A local JSON import accepts an array of {url, text, published_at} from Instinct (Hamilton URLs only, ISO timezone required). Imports persist only in this browser. Public entries in data/hamilton.json supersede local copies. Run node test.mjs and node test-sal.mjs from the repository root. The latter uses a synthetic snapshot only. The private deployment is a separate snapshot, not a GitHub polling service.
+This produces a candidate snapshot for review, without publishing. To include photos, supply a third argument, the path to a JSON object mapping X post IDs to arrays of cleared public HTTPS image URLs or image objects. Only publicly hosted media can render. Review the output before merging into data/sal.json. Preserve prior approved posts and remove withdrawn ones.
+
+For Hamilton Notes use the publisher contract above. A local Notes import under About can preview images and text in one browser. Links in data/note-links.json are topic summaries, replaced by confirmed posts on matching platform and ID. Do not bundle unapproved URLs even if the interface would hide them.

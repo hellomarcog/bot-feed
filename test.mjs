@@ -29,3 +29,9 @@ assert.throws(()=>fromNotes([note]))
 assert.throws(()=>fromNotes([{...link,published_at:'unknown'}]))
 assert.throws(()=>fromSal([{id:'12',text:'bad'}]))
 console.log('Source checks passed')
+const media='https://example.org/photo.jpg'
+const photos=[{url:media,alt:'test',credit:'Credit'},'javascript:bad',{url:media+'?private',preview_only:true}]
+assert.deepEqual(fromSal([{id:sampleID,text:'Post',images:photos}])[0].images,[photos[0]])
+assert.equal(fromNotes([{...link,image_urls:[media,media]}])[0].images.length,1)
+assert.equal(fromNotes([{...link,images:photos}])[0].images[0].alt,'test')
+console.log('Photo checks passed')

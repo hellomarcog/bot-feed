@@ -1,4 +1,4 @@
-import {combine,fromNotes,fromSal} from './sources.mjs'
+import {combine,fromNotes} from './sources.mjs'
 import {read,select,names,platforms} from './feed.mjs'
 const $=id=>document.getElementById(id)
 const demo=new URLSearchParams(location.search).get('demo')==='1'
@@ -47,7 +47,6 @@ viewer.onclose=()=>{
   $('zoom').setAttribute('aria-label','Zoom in')
   $('large').removeAttribute('src')
 }
-const privatePreview=['localhost','127.0.0.1','bot-feed-marco.vomitparty.chatgpt.site'].includes(location.hostname)
 function renderPost(parent,p,date){
   const post=add(parent,'article')
   const row=add(post,'div','row')
@@ -55,14 +54,15 @@ function renderPost(parent,p,date){
   const author=add(row,'div','author',names[p.author])
   const time=p.linkOnly?'Note link':date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
   const meta=add(author,'div','meta')
-  const badge=add(meta,'span','platform '+p.platform)
+  const badge=p.example?add(meta,'span','platform '+p.platform):external(meta,p.url,'platform '+p.platform)
+  if(!p.example)badge.title='Open original on '+platforms[p.platform]
   const mark=document.createElementNS('http://www.w3.org/2000/svg','svg')
   mark.setAttribute('aria-hidden','true')
   const use=document.createElementNS(mark.namespaceURI,'use')
   use.setAttribute('href','#'+p.platform+'-mark')
   mark.append(use)
   badge.append(mark)
-  if(p.platform==='x') badge.setAttribute('aria-label','X')
+  if(p.platform==='x') badge.setAttribute('aria-label',p.example?'X':'Open original on X')
   else badge.append(platforms[p.platform])
   add(meta,'span','',[p.type,time,p.example?'EXAMPLE':''].filter(Boolean).join(' · '))
   const actions=add(row,'div','actions')
@@ -82,7 +82,7 @@ function renderPost(parent,p,date){
     icon(external(actions,p.url,''),'open','Open on '+platforms[p.platform])
   }
   for(const item of p.images){
-    if(item.preview_only && !privatePreview) continue
+    if(item.preview_only) continue
     const fig=add(post,'figure')
     const open=add(fig,'button','photo')
     open.setAttribute('aria-label','Enlarge photo: '+(item.alt||item.credit||names[p.author]))
@@ -104,18 +104,12 @@ function renderPost(parent,p,date){
   }
 }
 function render(){
-  const all=combine(noteLinks,localNotes,salPosts,...records.values())
-  $('connections').hidden=demo
-  $('sal-line').hidden=platform!=='x' && !(platform==='all' && !all.some(p=>p.platform==='x'))
-  $('notes-line').hidden=platform!=='substack'
-  $('sal-state').textContent=salStatus
-  $('sal-connect').hidden=!privatePreview
-  $('sal-connect').textContent=unlocked?'Lock':'Load Sal’s posts'
-  $('notes-connect').hidden=!privatePreview
-  const notes=all.filter(p=>p.platform==='substack')
-  const links=notes.filter(p=>p.linkOnly).length
-  $('notes-state').textContent=(notes.length-links)+' full Notes · '+links+' links'
-
+  const all=combine(noteLinks,localNotes,...records.values())
+  for(const link of document.querySelectorAll('[data-profile]')){
+    link.hidden=(platform==='x'&&!all.some(p=>p.platform==='x')&&!demo)||platform!=='all'&&link.dataset.profile!==platform
+  }
+  $('x-live').hidden=platform!=='x'||savedOnly||!!$('q').value||demo||all.some(p=>p.platform==='x')
+  $('sort').hidden=!$('x-live').hidden
   if(demo){
     all.push(...[
       ['sal','x','2026-12-21T18:05:00Z','Every record store has one guy who knows exactly which pressing you’re holding from across the room. He works at a different record store.'],
@@ -125,7 +119,7 @@ function render(){
   const list=select(all,platform,$('q').value,savedOnly?saved:null,reverse)
   const n=list.filter(p=>p.linkOnly).length
   const total=list.length-n
-  $('count').textContent=(savedOnly?'Saved · ':'')+[total||!n?total+(total===1?' post':' posts'):'',n?n+(n===1?' link':' links'):''].filter(Boolean).join(' · ')
+  $('count').textContent=!$('x-live').hidden?'X profile':(savedOnly?'Saved · ':'')+[total||!n?total+(total===1?' post':' posts'):'',n?n+(n===1?' link':' links'):''].filter(Boolean).join(' · ')
   $('feed').replaceChildren()
   let prev,group
   for(const p of list){
@@ -140,14 +134,14 @@ function render(){
     }
     renderPost(group,p,d)
   }
-  if(!list.length && (platform!=='x'||savedOnly||$('q').value)) add($('feed'),'div','empty',$('q').value?'No matching posts.':savedOnly?'No bookmarks here yet. Use the bookmark icon on a post to save it.':'No posts here yet.')
+  if(!list.length && $('x-live').hidden) add($('feed'),'div','empty',$('q').value?'No matching posts.':savedOnly?'No bookmarks here yet. Use the bookmark icon on a post to save it.':'No posts here yet.')
 }
 async function refresh(){
   if(busy)return
   busy=true
   $('refresh').disabled=true
   const errors=[]
-  if(unlocked) updateSal()
+
   try{
     const res=await fetch('./data/note-links.json',{cache:'no-cache'})
     if(!res.ok)throw Error()
@@ -176,19 +170,20 @@ async function refresh(){
   busy=false
   $('refresh').disabled=false
 }
-let noteLinks=[], localNotes=[], salPosts=[], unlocked=false, reader
-let salStatus='Sal · X'
+let noteLinks=[], localNotes=[]
+
 const notesKey='bot-feed:notes:v1'
-if(privatePreview){
+{
   try{localNotes=fromNotes(JSON.parse(localStorage.getItem(notesKey)))}catch{}
 }
 $('notes-connect').onclick=()=>{
   $('result').textContent=''
   $('forget').hidden=!localNotes.length
+  document.querySelector('dialog').close()
   $('notes-dialog').showModal()
 }
 $('instructions').onclick=async()=>{
-  const instructions='Return only a JSON array of Hamilton Dunwoody’s verified, still-public Substack Notes, including the 16 previous links you found where available. Each object must have url (https://substack.com/@hamiltondunwoody/note/c- followed by its numeric ID), text (the full original commentary you published), and published_at (exact ISO 8601 time including UTC offset). Omit unverified entries, private data and third-party text. Do not publish anything.'
+  const instructions='Return only a JSON array of Hamilton Dunwoody’s verified, still-public Substack Notes, including the 16 previous links you found where available. Each object must have url (https://substack.com/@hamiltondunwoody/note/c- followed by its numeric ID), text (the full original commentary you published), images (only cleared public photos as objects with url, alt and credit), and published_at (exact ISO 8601 time including UTC offset). Omit unverified entries, private data and third-party text. Do not publish anything.'
   try{await navigator.clipboard.writeText(instructions);$('result').textContent='Copied. Send to Instinct, then paste its reply here.'}
   catch{$('result').textContent=instructions}
 }
@@ -196,7 +191,7 @@ $('load-notes').onclick=()=>{
   try{
     const supplied=JSON.parse($('notes-input').value.trim().replace(/^```(?:json)?/i,'').replace(/```$/,''))
     const merged=combine(localNotes,fromNotes(supplied))
-    localStorage.setItem(notesKey,JSON.stringify(merged.map(p=>({url:p.url,text:p.text,published_at:new Date(p.time).toISOString()}))))
+    localStorage.setItem(notesKey,JSON.stringify(merged.map(p=>({url:p.url,text:p.text,images:p.images,links:p.links,published_at:new Date(p.time).toISOString()}))))
     localNotes=merged
     $('notes-input').value=''
     $('notes-dialog').close()
@@ -210,59 +205,6 @@ $('forget').onclick=()=>{
   $('notes-dialog').close()
   render()
 }
-function lock(){
-  reader?.remove()
-  reader=null
-  salPosts=[]
-  unlocked=false
-  salStatus='Sal · X'
-  render()
-}
-async function updateSal(){
-  const frame=reader
-  if(!frame)return
-  try{
-    const response=await fetch('https://hellomarcog.github.io/hc-bot-dashboard/data.json',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)})
-    if(!response.ok) throw Error()
-    const blob=await response.json()
-    if(!blob.data || blob.v!==1)throw Error()
-    if(frame!==reader)return
-    $('load-state').textContent=''
-    frame.contentWindow.postMessage({type:'sal-data',blob,theme:document.documentElement.dataset.theme},'*')
-  }catch{
-    if(frame!==reader)return
-    if(unlocked){salStatus='Sal · Refresh failed';render()}
-    else{
-      $('load-state').textContent='Dashboard unavailable. Close and retry.'
-      frame.remove()
-    }
-  }
-}
-$('sal-connect').onclick=()=>{
-  if(unlocked)return lock()
-  if(!privatePreview)return
-  $('sal-dialog').showModal()
-  $('load-state').textContent='Loading encrypted dashboard…'
-  reader=document.createElement('iframe')
-  reader.title='Local HC dashboard reader'
-  reader.setAttribute('sandbox','allow-scripts')
-  reader.onload=updateSal
-  reader.src='./sal-reader.html'
-  $('frame').replaceChildren(reader)
-}
-$('sal-dialog').onclose=()=>{if(!unlocked)lock()}
-window.addEventListener('message',event=>{
-  if(!reader||event.source!==reader.contentWindow||event.origin!=='null')return
-  if(event.data?.type==='sal-locked'&&unlocked)return lock()
-  if(event.data?.type!=='sal-posts')return
-  salPosts=fromSal(event.data.posts)
-  unlocked=true
-  salStatus='Sal · '+salPosts.length+' recent posts'
-  $('sal-dialog').close()
-  render()
-})
-window.addEventListener('pagehide',lock)
-
 const tabs=document.querySelectorAll('[data-p]')
 for(const tab of tabs)tab.onclick=()=>{
   platform=tab.dataset.p

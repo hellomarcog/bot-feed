@@ -6,6 +6,16 @@ export function safe(value){
     return u.protocol==='https:' && !u.username && !u.password ? u.href : null
   } catch {return null}
 }
+export function publicImages(items){
+  if(!Array.isArray(items)) return []
+  const out=new Map()
+  for(const item of items){
+    if(!item||item.preview_only) continue
+    const url=safe(typeof item==='string'?item:item.url)
+    if(url) out.set(url,{url,alt:typeof item.alt==='string'?item.alt:'',credit:typeof item.credit==='string'?item.credit:''})
+  }
+  return [...out.values()]
+}
 export function read(author, rows){
   if(!Array.isArray(rows)) throw Error('Expected a JSON array')
   const result=new Map()
@@ -23,7 +33,7 @@ export function read(author, rows){
     result.set(key,{author,key,time,url,text:p.text,platform:p.platform,
       type:['reblog','reply','restack'].includes(p.type)?p.type:'',
       links:[...new Set([...(p.links||[]),p.parent_url].map(safe).filter(Boolean))],
-      images:(p.images||[]).filter(i=>safe(i.url))})
+      images:publicImages(p.images||p.image_urls||[])})
   }
   return [...result.values()]
 }
