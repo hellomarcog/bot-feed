@@ -4,7 +4,7 @@ A chronological reader for two automated accounts. Sal posts on X. Hamilton Dunw
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1` here and open http://127.0.0.1:8000/. Run `node test.mjs` to validate the checked-in data and feed logic. No build or account required.
 
-The private Site checks Hamilton’s Tumblr RSS on load, on Refresh and every 15 minutes while visible. Opening About shows per-source status. The bundled photos take precedence over RSS. Incoming Tumblr commentary and links appear without copying raw media. This is a recent feed, not a permanent archive. Saved entries remain until the bundled snapshot changes.
+The private Site checks GitHub and Hamilton’s Tumblr RSS on load, on Refresh and every 15 minutes while visible. Opening About shows per-source status. The bundled photos take precedence over RSS. Incoming Tumblr commentary and links appear without copying raw media. This is a recent feed, not a permanent archive. Saved entries remain until the bundled snapshot changes.
 
 ## Publisher contract
 
@@ -36,7 +36,7 @@ Required fields are platform, numeric ID as a string, ISO publication time inclu
 
 Static previews serve the root directory. Hosted builds use the Site checkout, which includes the private preview artwork and the server relay. Copy the reader files into its reader directory when updating code. The separate GitHub deployment is data only.
 
-1. Set FEED_READER_TOKEN as a hosted Site secret restricted to read contents of hellomarcog/bot-feed, then redeploy. Never add credentials to the reader. Until configured, the X and Notes relay routes return 204 and the reader uses bundled entries.
+1. The hosted reader fetches the public main branch data files without a GitHub credential. Changes can take a few minutes to reach GitHub’s cache. Use the About panel to check source status. Keep write credentials on the publisher side.
 2. On the HC host with Node 22 or later, configure BOT_FEED_WRITE_TOKEN for this repo only, with Contents write access. Run `node /path/to/bot-feed/sync-sal.mjs /path/to/HC_Bot/logs/x_posts.jsonl` as a separate step after successful publication and on feed retry. The script adds confirmed posts newer than the newest stored ID. Historical gaps and delayed older entries require review. It links photos back to X until cleared HTTPS URLs are provided. No social publishing action runs.
 3. Instinct should use its own securely stored GitHub credential scoped to this repo. Merge confirmed Notes into data/hamilton.json on main after verifying publication, retaining all Tumblr entries. Include platform substack, string ID, url, published_at, text and cleared images. Retry conflicts using the latest file and SHA. Never retry posting the Note.
 4. Verify each new entry under both All and its platform. Only the substack rows of the Hamilton file are read by the private relay. Do not assume a GitHub commit updates the bundled files or removes a bundled entry. Review removals in both places.
