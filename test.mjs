@@ -62,3 +62,8 @@ const count=await sync(log,'test',async (url,opts)=>{
 assert.equal(count,1)
 assert.equal(attempts,2)
 console.log('Automatic update checks passed')
+
+const profileNote={...link,id:'419376964',url:'https://substack.com/profile/580991102-hamilton-dunwoody/note/c-419376964'}
+assert.equal(fromNotes([profileNote])[0].key,'substack:419376964')
+assert.throws(()=>fromNotes([{...profileNote,id:'1'}]))
+assert.throws(()=>fromNotes([{...profileNote,url:profileNote.url.replace('580991102','999')}]))
