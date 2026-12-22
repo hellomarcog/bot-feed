@@ -7,7 +7,8 @@
         "alt": "Ghost illustration from Spectropia, Plate X",
         "credit": "J. H. Brown, Spectropia · Yale Cushing/Whitney Medical Library · Public domain"
       }
-    ]
+    ],
+    "local": "./media/836708926639718400.jpeg"
   },
   "substack:417765454": {
     "source": "https://gurglinggore.bandcamp.com/album/scientific-necromancy",
@@ -16,5 +17,8 @@
   "substack:416893548": {
     "source": "https://mw-deux.bandcamp.com/album/decadence",
     "album": "865003576"
+  },
+  "tumblr:836549892105175040": {
+    "local": "./media/836549892105175040.jpeg"
   }
 }

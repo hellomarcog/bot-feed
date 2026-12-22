@@ -62,7 +62,7 @@ function embedPost(post,p){
   if(p.example||!/^substack:\d+$/.test(p.key)&&!(p.type==='reblog'&&/^tumblr:\d+$/.test(p.key)))return
   const frame=add(post,'iframe','post-embed')
   frame.title='Original post on '+platforms[p.platform]
-  frame.loading='lazy'
+  frame.loading=p.platform==='tumblr'?'eager':'lazy'
   const album=artwork[p.key]?.album
   if(p.platform==='substack'&&/^\d+$/.test(album)){
     frame.title='Bandcamp album · '+p.text
@@ -124,13 +124,18 @@ function renderPost(parent,p,date){
     const fig=add(post,'figure')
     const open=add(fig,'button','photo')
     open.setAttribute('aria-label','Enlarge photo: '+(item.alt||item.credit||names[p.author]))
-    open.onclick=()=>showPhoto(item,(!p.images.length&&previewLink)||p.links[0]||p.url)
+    const local=p.platform==='tumblr'&&preview?.local==='./media/'+p.key.slice(7)+'.jpeg'&&images.length===1?preview.local:null
+    open.onclick=()=>showPhoto({...item,url:img.src},(!p.images.length&&previewLink)||p.links[0]||p.url)
     const img=add(open,'img')
     img.alt=item.alt||''
-    img.loading='lazy'
+    img.loading=p.platform==='tumblr'?'eager':'lazy'
     img.referrerPolicy='no-referrer'
-    img.onerror=()=>{fig.replaceChildren();external(fig,p.url,'source').textContent='View image on '+platforms[p.platform]+' ↗'}
-    img.src=item.url
+    img.onerror=()=>{
+      if(local&&img.getAttribute('src')===local){img.src=item.url;return}
+      fig.replaceChildren()
+      external(fig,p.url,'source').textContent='View image on '+platforms[p.platform]+' ↗'
+    }
+    img.src=local||item.url
     if(item.credit){
       const caption=add(fig,'figcaption')
       if(!p.images.length&&previewLink)external(caption,previewLink,'credit').textContent=item.credit+' ↗'
@@ -212,6 +217,7 @@ async function refresh(){
     }catch{errors.push(names[author])}
   }))
   render()
+  const previousTumblr=JSON.stringify(updates.get('tumblr')||cachedTumblr)
   const status={}
   await Promise.all(Object.entries(sources).map(async ([platform,url])=>{
     if(!url){status[platform]='saved posts only';return}
@@ -233,7 +239,7 @@ async function refresh(){
     add($('notice'),'a','','Exit preview').href='./'
   }
   $('info').textContent='Checked at '+new Date().toLocaleTimeString()+'. '+Object.keys(sources).map(k=>platforms[k]+' · '+status[k]).join('. ')+'. Tumblr checks hourly. X and Notes follow publisher updates on GitHub. Reader refreshes every 15 minutes while open.'
-  render()
+  if(JSON.stringify(updates.get('tumblr')||cachedTumblr)!==previousTumblr)render()
   busy=false
   $('refresh').disabled=false
 }
