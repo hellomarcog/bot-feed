@@ -121,3 +121,5 @@ a.platform:hover{color:white;text-decoration:underline}
 a.platform.x:hover{color:var(--bg)}
 @media(max-width:400px){#connections{gap:13px;font-size:13px}#x-live a{font-size:14px}}
 #connections:not(:has(a:not([hidden]))){display:none}
+
+.post-embed{display:block;width:100%;height:0;border:0}

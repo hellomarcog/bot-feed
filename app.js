@@ -50,6 +50,23 @@ viewer.onclose=()=>{
   $('large').removeAttribute('src')
 }
 let artwork={}
+window.addEventListener('message',event=>{
+  if(event.origin!=='null'||event.data?.kind!=='bot-feed-size')return
+  const frame=Array.from(document.querySelectorAll('iframe.post-embed')).find(el=>el.contentWindow===event.source)
+  const height=event.data.height
+  if(!frame||!Number.isFinite(height)||height<100)return
+  frame.style.height=Math.min(Math.ceil(height),1800)+'px'
+  frame.style.marginTop='16px'
+})
+function embedPost(post,p){
+  if(p.example||!/^substack:\d+$/.test(p.key)&&!(p.type==='reblog'&&/^tumblr:\d+$/.test(p.key)))return
+  const frame=add(post,'iframe','post-embed')
+  frame.title='Original post on '+platforms[p.platform]
+  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
+  frame.referrerPolicy='no-referrer'
+  frame.loading='lazy'
+  frame.src='./embed.html#'+p.key
+}
 function renderPost(parent,p,date){
   const post=add(parent,'article')
   const row=add(post,'div','row')
@@ -87,6 +104,7 @@ function renderPost(parent,p,date){
   const preview=artwork[p.key]
   const previewLink=safe(preview?.source)
   const images=p.images.length?p.images:publicImages(preview?.images)
+  if(!images.length)embedPost(post,p)
   for(const item of images){
     if(item.preview_only) continue
     const fig=add(post,'figure')
