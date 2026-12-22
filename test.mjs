@@ -35,3 +35,30 @@ assert.deepEqual(fromSal([{id:sampleID,text:'Post',images:photos}])[0].images,[p
 assert.equal(fromNotes([{...link,image_urls:[media,media]}])[0].images.length,1)
 assert.equal(fromNotes([{...link,images:photos}])[0].images[0].alt,'test')
 console.log('Photo checks passed')
+
+
+import {confirmed,tumblrPost} from './updates.mjs'
+import {merge,sync} from './sync-sal.mjs'
+const salRows=JSON.parse(readFileSync('data/sal.json','utf8'))
+const nextPost={id:'2135190712773673220',posted:true,text:'New post',image:'/private/file',prompt:'private'}
+const log=[nextPost,nextPost,...['skipped','failed','draft','dry_run','deleted'].map((k,i)=>({...nextPost,id:String(BigInt(nextPost.id)+BigInt(i+1)),[k]:true}))].map(p=>JSON.stringify(p)).join('\n')
+const result=merge(salRows,log)
+assert.equal(result.length,salRows.length+1)
+assert.deepEqual(merge(result,log),result)
+assert(!JSON.stringify(result.at(-1)).includes('private'))
+assert.equal(confirmed('x',result).length,result.length)
+assert.throws(()=>confirmed('x',[{...result[0],url:'https://x.com/other'}]))
+const blog=tumblrPost('https://www.tumblr.com/hamiltondunwoody/123','2026-12-22T01:00:00Z','<blockquote><p>their words</p></blockquote><p>ours &amp; more</p>')
+assert.equal(blog.text,'ours & more')
+assert.equal(tumblrPost('https://www.tumblr.com/other/123',blog.published_at,'x'),null)
+assert.equal(confirmed('substack',[link]).length,1)
+let attempts=0
+const count=await sync(log,'test',async (url,opts)=>{
+  assert(url.startsWith('https://api.github.com/repos/hellomarcog/bot-feed/contents/data/sal.json'))
+  if(!opts.method)return Response.json({sha:'old',content:Buffer.from(JSON.stringify(salRows)).toString('base64')})
+  assert.equal(opts.method,'PUT')
+  return new Response(null,{status:++attempts===1?409:200})
+})
+assert.equal(count,1)
+assert.equal(attempts,2)
+console.log('Automatic update checks passed')

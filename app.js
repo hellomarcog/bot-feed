@@ -1,8 +1,10 @@
+import {sources,pull} from './updates.mjs'
 import {combine,fromNotes} from './sources.mjs'
 import {read,select,names,platforms,safe,publicImages} from './feed.mjs'
 const $=id=>document.getElementById(id)
 const demo=new URLSearchParams(location.search).get('demo')==='1'
-const records=new Map()
+const records=new Map(), updates=new Map()
+let lastCheck=0
 let platform='all', reverse=false, savedOnly=false, busy=false, saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.getItem('bot-feed:saved')||'[]'))}catch{}
 function add(parent,tag,className='',text=''){
@@ -112,7 +114,7 @@ function renderPost(parent,p,date){
   }
 }
 function render(){
-  const all=combine(noteLinks,localNotes,...records.values())
+  const all=combine(noteLinks,updates.get('tumblr')||[],...records.values(),updates.get('x')||[],updates.get('substack')||[],localNotes)
   for(const link of document.querySelectorAll('[data-profile]')){
     link.hidden=(platform==='x'&&!all.some(p=>p.platform==='x')&&!demo)||platform!=='all'&&link.dataset.profile!==platform
   }
@@ -173,13 +175,28 @@ async function refresh(){
       records.set(author,read(author,await response.json()))
     }catch{errors.push(names[author])}
   }))
+  render()
+  const status={}
+  await Promise.all(Object.entries(sources).map(async ([platform,url])=>{
+    if(!url){status[platform]='saved posts only';return}
+    try{
+      const rows=await pull(platform,url)
+      if(rows===null){status[platform]='saved posts only';return}
+      updates.set(platform,rows)
+      status[platform]=rows.length+' received'
+    }catch{
+      status[platform]='unavailable'
+      errors.push(platforms[platform])
+    }
+  }))
+  lastCheck=Date.now()
   $('notice').replaceChildren()
   if(errors.length)add($('notice'),'div','','Could not update '+errors.join(' and ')+'. Showing available posts. Try Refresh.')
   if(demo){
     $('notice').append('Preview includes fictional examples. ')
     add($('notice'),'a','','Exit preview').href='./'
   }
-  $('info').textContent='Last feed check at '+new Date().toLocaleTimeString()+'. '+(errors.length?'Some sources were unavailable.':'This checks the files, not the bots.')
+  $('info').textContent='Checked at '+new Date().toLocaleTimeString()+'. '+Object.keys(sources).map(k=>platforms[k]+' · '+status[k]).join('. ')+'. Checks again every 15 minutes while open.'
   render()
   busy=false
   $('refresh').disabled=false
@@ -239,5 +256,6 @@ $('close').onclick=()=>$('find').click()
 $('about').onclick=()=>document.querySelector('dialog').showModal()
 if(demo){$('demo').href='./';$('demo').textContent='Exit preview'}
 $('refresh').onclick=refresh
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>=900000)refresh()})
 setInterval(()=>{if(!document.hidden)refresh()},900000)
 refresh()

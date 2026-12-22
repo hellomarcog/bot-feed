@@ -4,7 +4,7 @@ A chronological reader for two automated accounts. Sal posts on X. Hamilton Dunw
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1` here and open http://127.0.0.1:8000/. Run `node test.mjs` to validate the checked-in data and feed logic. No build or account required.
 
-The first snapshot contains four Tumblr entries. The X and Notes connections are pending. Open About → Preview with examples to see two labeled fictional posts. They never enter the JSON files. Bookmarks live on the reader’s device. The page checks its JSON files every 15 minutes while visible or on Refresh. A failed fetch keeps the last good records for that author in the current tab.
+The private Site checks Hamilton’s Tumblr RSS on load, on Refresh and every 15 minutes while visible. Opening About shows per-source status. The bundled photos take precedence over RSS. Incoming Tumblr commentary and links appear without copying raw media. This is a recent feed, not a permanent archive. Saved entries remain until the bundled snapshot changes.
 
 ## Publisher contract
 
@@ -34,15 +34,20 @@ Required fields are platform, numeric ID as a string, ISO publication time inclu
 
 ## Publication and refresh
 
-Serve index.html, app.js, style.css, sources.mjs, feed.mjs and data/ together. The live site is a separate deployment. GitHub commits alone do not update it. Refresh rechecks deployed JSON every 15 minutes while the page is visible. No automatic bot-to-site delivery is running.
+Static previews serve the root directory. Hosted builds use the Site checkout, which includes the private preview artwork and the server relay. Copy the reader files into its reader directory when updating code. The separate GitHub deployment is data only.
 
-The X tab links to Sal until public records are available. Keep the analytics dashboard separate. Never commit raw logs, passwords, or unapproved media. For Sal, run the following on the bot host from a checkout of this repository, with a list of post IDs confirmed still public (one per line):
+1. Set FEED_READER_TOKEN as a hosted Site secret restricted to read contents of hellomarcog/bot-feed, then redeploy. Never add credentials to the reader. Until configured, the X and Notes relay routes return 204 and the reader uses bundled entries.
+2. On the HC host with Node 22 or later, configure BOT_FEED_WRITE_TOKEN for this repo only, with Contents write access. Run `node /path/to/bot-feed/sync-sal.mjs /path/to/HC_Bot/logs/x_posts.jsonl` as a separate step after successful publication and on feed retry. The script adds confirmed posts newer than the newest stored ID. Historical gaps and delayed older entries require review. It links photos back to X until cleared HTTPS URLs are provided. No social publishing action runs.
+3. Instinct should use its own securely stored GitHub credential scoped to this repo. Merge confirmed Notes into data/hamilton.json on main after verifying publication, retaining all Tumblr entries. Include platform substack, string ID, url, published_at, text and cleared images. Retry conflicts using the latest file and SHA. Never retry posting the Note.
+4. Verify each new entry under both All and its platform. Only the substack rows of the Hamilton file are read by the private relay. Do not assume a GitHub commit updates the bundled files or removes a bundled entry. Review removals in both places.
+
+Keep the analytics dashboard separate. Never commit raw logs, passwords, or unapproved media. For Sal, run the following on the bot host from a checkout of this repository, with a list of post IDs confirmed still public (one per line):
 
 ```sh
 node export-sal.mjs /path/to/logs/x_posts.jsonl /path/to/approved-ids.txt > /tmp/sal-review.json
 ```
 
-This produces a candidate snapshot for review, without publishing. To include photos, supply a third argument, the path to a JSON object mapping X post IDs to arrays of cleared public HTTPS image URLs or image objects. Only publicly hosted media can render. Review the output before merging into data/sal.json. Preserve prior approved posts and remove withdrawn ones.
+This produces a candidate snapshot for review, without publishing. To include photos, supply a third argument, the path to a JSON object mapping X post IDs to arrays of cleared public HTTPS image URLs or image objects. The reader also supports bundled media named with a numeric ID and .jpeg extension. Review the output before merging into data/sal.json. Preserve prior approved posts and remove withdrawn ones.
 
 For Hamilton Notes use the publisher contract above. A local Notes import under About can preview images and text in one browser. Links in data/note-links.json are topic summaries, replaced by confirmed posts on matching platform and ID. Do not bundle unapproved URLs even if the interface would hide them.
 
