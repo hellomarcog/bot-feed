@@ -40,7 +40,7 @@ console.log('Photo checks passed')
 import {confirmed,tumblrPost} from './updates.mjs'
 import {merge,sync} from './sync-sal.mjs'
 const salRows=JSON.parse(readFileSync('data/sal.json','utf8'))
-const nextPost={id:'2135190712773673220',posted:true,text:'New post',image:'/private/file',prompt:'private'}
+const nextPost={id:String(salRows.reduce((max,p)=>BigInt(p.id)>max?BigInt(p.id):max,0n)+1n),posted:true,text:'New post',image:'/private/file',prompt:'private'}
 const log=[nextPost,nextPost,...['skipped','failed','draft','dry_run','deleted'].map((k,i)=>({...nextPost,id:String(BigInt(nextPost.id)+BigInt(i+1)),[k]:true}))].map(p=>JSON.stringify(p)).join('\n')
 const result=merge(salRows,log)
 assert.equal(result.length,salRows.length+1)
