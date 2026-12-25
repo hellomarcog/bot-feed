@@ -199,22 +199,40 @@ function layout(){
     heights[col]+=sizes[i]+gap
   })
   grid.style.height=Math.max(...heights)+'px'
+  positions=nodes.map((node,i)=>({node,top:parseFloat(node.style.top),height:sizes[i]}))
+  shade()
 }
 let lastWidth=0
 new ResizeObserver(([entry])=>{
   if(lastWidth!==entry.contentRect.width){lastWidth=entry.contentRect.width;schedule()}
 }).observe(grid)
-const reveal=new IntersectionObserver(entries=>{
-  for(const entry of entries){
-    const node=entry.target
-    if(!entry.isIntersecting){node.dataset.out=entry.boundingClientRect.top>=innerHeight-1?'bottom':'top';continue}
-    if(node.dataset.out==='bottom'||!node.dataset.out){
-      const initial=!node.dataset.out
-      animate(node,[{opacity:0,transform:'translateY(5px)',filter:'blur(5px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],initial?410:360,initial?Math.min(Number(node.dataset.i),6)*26:0)
-    }
-    node.dataset.out='in'
+// Follow the visible edge, including Safari's changing browser chrome.
+// Cache tile positions so scrolling only reads viewport/grid geometry once.
+let positions=[],shadeFrame=0
+function shade(){
+  const view=window.visualViewport
+  const height=view?.height||innerHeight
+  const bottom=height+(view?.offsetTop||0)
+  const edge=bottom-grid.getBoundingClientRect().top
+  const remaining=Math.max(0,document.documentElement.scrollHeight-scrollY-bottom)
+  for(const item of positions){
+    const distance=Math.min(210,height*.24,item.height*.9)
+    const t=reduce.matches||!distance ? 1 : Math.min(1,Math.max(0,edge-item.top)/distance)
+    // Let even short final tiles reach full opacity at the end of the page.
+    const progress=Math.max(t,1-remaining/100)
+    const opacity=progress>=1?'':(progress*progress*(3-2*progress)).toFixed(3)
+    if(item.opacity!==opacity){item.node.style.opacity=opacity;item.opacity=opacity}
   }
-})
+}
+function queueShade(){
+  if(!shadeFrame)shadeFrame=requestAnimationFrame(()=>{shadeFrame=0;shade()})
+}
+for(const target of [window,window.visualViewport]){
+  target?.addEventListener('scroll',queueShade,{passive:true})
+  target?.addEventListener('resize',queueShade)
+}
+reduce.addEventListener('change',queueShade)
+new ResizeObserver(queueShade).observe($('status'))
 function render(){
   pending=false
   shown=select(items,platform,$('q').value,onlySaved?saved:null,false)
@@ -222,18 +240,15 @@ function render(){
   $('layout').querySelector('use').setAttribute('href',single?'#two':'#one')
   $('layout').setAttribute('aria-label',single?'Switch to grid':'Switch to one column')
   $('saved').setAttribute('aria-pressed',onlySaved)
-  reveal.disconnect()
   grid.replaceChildren()
   shown.forEach((p,i)=>{
     const tile=el(grid,'button','tile')
-    tile.dataset.i=i
     tile.dataset.key=p.key
     tile.setAttribute('aria-label',p.label+' · '+p.text)
     face(tile,p)
     tile.onclick=()=>openPost(i)
   })
   layout()
-  for(const node of grid.children)reveal.observe(node)
   status()
 }
 function reset(){window.scrollTo(0,0);render()}
@@ -290,8 +305,10 @@ function present(index){
   $('previous').disabled=index===0
   $('nextpost').disabled=index===shown.length-1
   saveState()
-  const hero=link(reader,p.url,'hero')
-  hero.setAttribute('aria-label','Open original post on '+platforms[p.platform])
+  const links=new Set([...p.links,p.source].filter(u=>u&&u!==p.url))
+  const destination=links.values().next().value||p.url
+  const hero=link(reader,destination,'hero')
+  hero.setAttribute('aria-label',destination===p.url?'Open original post on '+platforms[p.platform]:'Visit '+new URL(destination).hostname)
   face(hero,p,true)
   const copy=el(reader,'div','copy')
   const by=link(copy,p.url,'byline')
@@ -306,7 +323,6 @@ function present(index){
   if(!hero.querySelector('.words'))el(copy,'p','',p.text)
   const credit=p.images[0]?.credit
   if(credit)el(copy,'span','credit',credit)
-  const links=new Set([p.source,...p.links].filter(u=>u&&u!==p.url))
   for(const url of links)link(copy,url,'out',p.card.title||new URL(url).hostname.replace(/^www\./,''))
   icon(link(copy,p.url,'go','Open on '+platforms[p.platform]),'open')
 }
