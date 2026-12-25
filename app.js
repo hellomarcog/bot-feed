@@ -271,7 +271,14 @@ async function refresh(){
   const status={}
   await Promise.all(Object.entries(sources).map(async ([key,url])=>{
     try{
-      const rows=await pull(key,url)
+      // Keep browser RSS responses separate from server-side requests in shared caches.
+      // A fresh URL on retry avoids reusing a response without the browser's Origin header.
+      let rows
+      if(key==='live'){
+        const feed=url+'?reader=bot-feed&v='
+        try{rows=await pull(key,feed+Math.floor(Date.now()/900000))}catch{}
+        if(!rows?.length)rows=await pull(key,feed+Date.now())
+      }else rows=await pull(key,url)
       if(!rows?.length)throw Error('Empty source')
       const before=JSON.stringify(tumblrRows())
       updates.set(key,rows)
