@@ -67,3 +67,15 @@ const profileNote={...link,id:'419376964',url:'https://substack.com/profile/5809
 assert.equal(fromNotes([profileNote])[0].key,'substack:419376964')
 assert.throws(()=>fromNotes([{...profileNote,id:'1'}]))
 assert.throws(()=>fromNotes([{...profileNote,url:profileNote.url.replace('580991102','999')}]))
+
+
+const previews=JSON.parse(readFileSync('data/link-images.json','utf8'))
+assert(!previews['tumblr:836630922252156928'])
+for(const [key,preview] of Object.entries(previews)){
+  assert(/^(tumblr|substack):[0-9]+$/.test(key))
+  if(preview.local){
+    assert(/^\.\/media\/(?:tumblr-|substack-)?[0-9]+\.(jpeg|png|webp)$/.test(preview.local))
+    assert(readFileSync(preview.local).length>1000)
+  }
+}
+console.log('Preview checks passed')

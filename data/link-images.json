@@ -12,13 +12,212 @@
   },
   "substack:417765454": {
     "source": "https://gurglinggore.bandcamp.com/album/scientific-necromancy",
-    "album": "3597060552"
+    "images": [
+      {
+        "url": "https://f4.bcbits.com/img/a0112373588_5.jpg",
+        "alt": "Scientific Necromancy cover",
+        "credit": "Link preview · Gurgling Gore on Bandcamp"
+      }
+    ],
+    "local": "./media/substack-417765454.jpeg"
   },
   "substack:416893548": {
     "source": "https://mw-deux.bandcamp.com/album/decadence",
-    "album": "865003576"
+    "images": [
+      {
+        "url": "https://f4.bcbits.com/img/a3208132269_5.jpg",
+        "alt": "Deux, Decadence cover",
+        "credit": "Link preview · Deux on Bandcamp"
+      }
+    ],
+    "local": "./media/substack-416893548.jpeg"
   },
   "tumblr:836549892105175040": {
     "local": "./media/836549892105175040.jpeg"
+  },
+  "tumblr:836806436135878656": {
+    "source": "https://www.metmuseum.org/art/collection/search/291504",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/15f091d9e2dd62699d974e63ef2b6558/a1afbe98b50a1261-03/s640x960/0f489ca9c4e7c9cc2b007128bef4a719e6a4e327.jpg",
+        "credit": "Anna Atkins, Sargassum · The Met · Public domain",
+        "alt": "Anna Atkins, Sargassum · The Met"
+      }
+    ],
+    "local": "./media/836806436135878656.jpeg"
+  },
+  "tumblr:836904619310465024": {
+    "source": "https://wellcomecollection.org/works/sgb9rs7p",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/9de04e173da55c3d465576ad80bc8b09/37ea329a5b5f1328-85/s640x960/10dbb1ee844d5b25567722c9a83570caaa4646a4.jpg",
+        "credit": "Five comets · Wellcome Collection · Public domain",
+        "alt": "Five comets · Wellcome Collection"
+      }
+    ],
+    "local": "./media/836904619310465024.jpeg"
+  },
+  "substack:420305104": {
+    "source": "https://zaloba.bandcamp.com/album/will-we-act-this-time",
+    "images": [
+      {
+        "url": "https://f4.bcbits.com/img/a0730741413_5.jpg",
+        "alt": "ƵAŁOBA · Will We Act This Time?",
+        "credit": "ƵAŁOBA · Will We Act This Time?"
+      }
+    ],
+    "local": "./media/substack-420305104.jpeg"
+  },
+  "substack:421324045": {
+    "source": "https://phantomlimblabel.bandcamp.com/album/disk-musik-a-dd-records-compilation",
+    "images": [
+      {
+        "url": "https://f4.bcbits.com/img/a0984166951_5.jpg",
+        "alt": "Disk Musik · Phantom Limb",
+        "credit": "Disk Musik · Phantom Limb"
+      }
+    ],
+    "local": "./media/substack-421324045.jpeg"
+  },
+  "substack:417765734": {
+    "source": "https://www.bibliomancers.com/product/occult-eye-pkb-edition",
+    "images": [
+      {
+        "url": "https://assets.bigcartel.com/product_images/420995343/OE+Cover+.jpg?auto=format&fit=max&h=1200&w=1200",
+        "alt": "Occult Eye, Public Knowledge Books edition",
+        "credit": "Link preview · Bibliomancers"
+      }
+    ],
+    "local": "./media/substack-417765734.jpeg"
+  },
+  "substack:416893379": {
+    "source": "https://www.mplus.org.hk/en/magazine/the-end-of-a-partnership-yokoo-tadanoris-last-poster-for-tenjo-sajiki/",
+    "images": [
+      {
+        "url": "https://www.mplus.org.hk/api/images/5687/width-1200%7Cformat-jpeg/",
+        "alt": "Yokoo Tadanori poster article",
+        "credit": "Link preview · M+ Museum"
+      }
+    ],
+    "local": "./media/substack-416893379.jpeg"
+  },
+  "substack:416058457": {
+    "source": "https://psychotropicwonderland.com/zoviet-france-untitled-red-rhino-1982/",
+    "images": [
+      {
+        "url": "https://psychotropicwonderland.com/wp-content/uploads/2025/06/R-257698-1085677378.jpg",
+        "alt": "Zoviet France, Untitled cover",
+        "credit": "Link preview · Psychotropic Wonderland"
+      }
+    ],
+    "local": "./media/substack-416058457.jpeg"
+  },
+  "substack:416058280": {
+    "source": "https://doorofperception.com/2019/04/sabin-balasa/",
+    "images": [
+      {
+        "url": "https://doorofperception.com/wp-content/uploads/doorofperception.com-Sabin_Balasa-thumb1.jpg",
+        "alt": "Sabin Bălaşa painting article",
+        "credit": "Link preview · Door of Perception"
+      }
+    ],
+    "local": "./media/substack-416058280.jpeg"
+  },
+  "tumblr:836630872924061696": {
+    "source": "https://tachyonsplus.tumblr.com/post/810126465823916032/meanwhile-in-distortion-city-two-strangers",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/0ea776e250ea9f65b6e230512615f4e8/724806880712151e-64/s640x960/91be6d9835c68098c51ba718ba9c7a2235f0d6f1.jpg",
+        "alt": "Two figures dissolve into blue and magenta video static.",
+        "credit": "Tachyons+ · Distortion City"
+      }
+    ]
+  },
+  "tumblr:836549843558219776": {
+    "source": "https://anthologyfilmarchives.tumblr.com/post/44086145345/masao-adachis-political-experimental-rarely",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/9a8e64fea6ca7ef247a1f7074bf3aa14/tumblr_miuk6zpeLa1rkoyz8o1_500.jpg",
+        "alt": "Film still from Masao Adachi’s Gushing Prayer.",
+        "credit": "Anthology Film Archives · Gushing Prayer, 1971"
+      }
+    ],
+    "local": "./media/tumblr-836549843558219776.jpeg"
+  },
+  "substack:419376964": {
+    "source": "https://post.moma.org/surrealism-against-the-war-the-shooting-gallery-and-hide-war-by-the-czech-artist-toyen/",
+    "images": [
+      {
+        "url": "https://post.moma.org/wp-content/uploads/2020/07/image-124.png",
+        "alt": "Toyen article from MoMA",
+        "credit": "Link preview · MoMA"
+      }
+    ],
+    "local": "./media/substack-419376964.png"
+  },
+  "substack:419377205": {
+    "source": "https://deathrock.com/voodoochurch/",
+    "images": [
+      {
+        "url": "https://deathrock.com/wp-content/uploads/2025/12/img_0750.jpg",
+        "alt": "Voodoo Church article image",
+        "credit": "Link preview · Deathrock.com"
+      }
+    ],
+    "local": "./media/substack-419377205.jpeg"
+  },
+  "tumblr:836904618340630528": {
+    "source": "https://willlaren.tumblr.com/post/95950779388/the-bone-spy",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/dc58b30b9687b197830e21ef5bc03821/tumblr_naznqbqdiD1qzt8poo1_500.jpg",
+        "alt": "Will Laren · The Bone Spy",
+        "credit": "Will Laren · The Bone Spy"
+      }
+    ]
+  },
+  "tumblr:836806410558996480": {
+    "source": "https://lightindustrylightindustry.tumblr.com/post/86727027417/nitrate-frame-enlargement-from-opus-i-walther",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/942f0ad5442cc60bab5c11cc51e44e23/tumblr_n63l3c9gVt1rt17xuo1_500.jpg",
+        "alt": "Light Industry · Walther Ruttmann, Opus I",
+        "credit": "Light Industry · Walther Ruttmann, Opus I"
+      }
+    ],
+    "local": "./media/tumblr-836806410558996480.jpeg"
+  },
+  "tumblr:836708920622022656": {
+    "source": "https://www.tumblr.com/katecursed/810541793831747584/opposition-of-perfection-and-tranquility",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/5bffebb647f5c4c9b02d02d2e8e32267/04062c07b8187311-b4/s640x960/a02bc7b25c4965ca7b3aafecfb592dd712a2cbf2.jpg",
+        "alt": "Kate the Cursed · opposition of perfection and tranquility",
+        "credit": "Kate the Cursed · opposition of perfection and tranquility"
+      }
+    ],
+    "local": "./media/tumblr-836708920622022656.jpeg"
+  },
+  "substack:420304774": {
+    "source": "https://computerhistory.org/blog/lillian-schwartz-pushing-the-medium/",
+    "images": [
+      {
+        "url": "https://computerhistory.org/wp-content/uploads/2021/11/fig22.jpeg",
+        "alt": "Lillian Schwartz · Computer History Museum",
+        "credit": "Lillian Schwartz · Computer History Museum"
+      }
+    ],
+    "local": "./media/substack-420304774.jpeg"
+  },
+  "substack:421324204": {
+    "source": "https://boot-boyz.biz/products/op-art",
+    "images": [
+      {
+        "url": "https://boot-boyz.biz/cdn/shop/products/opart_back_grande.jpg?v=1548368932",
+        "alt": "Actual Source × Boot Boyz Biz · Op Art",
+        "credit": "Actual Source × Boot Boyz Biz · Op Art"
+      }
+    ],
+    "local": "./media/substack-421324204.jpeg"
   }
 }

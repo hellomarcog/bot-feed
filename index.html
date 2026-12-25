@@ -28,8 +28,8 @@
     }
   })
 </script>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js?v=tumblr-2"></script>
+<link rel="stylesheet" href="style.css?v=compact25">
+<script type="module" src="app.js?v=compact25"></script>
 </head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="all-mark" viewBox="0 0 20 20"><path d="M1 1h8v8H1zm10 0h8v8h-8zM1 11h8v8H1zm10 0h8v8h-8z"/></symbol>
@@ -49,7 +49,8 @@
 </button>
 <button id="find" aria-label="Search posts" aria-expanded="false"><svg><use href="#search"/></svg></button>
 <button id="saved" aria-label="Show saved posts" aria-pressed="false"><svg><use href="#save"/></svg></button>
-<button id="about" aria-label="About Bot Feed">i</button></div></header>
+<button id="about" aria-label="About Bot Feed">i</button>
+<button id="filter" aria-label="Filter feed" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button></div></header>
 <div id="query" hidden><input id="q" type="search" placeholder="Search posts or authors" aria-label="Search posts or authors"><button id="close">Cancel</button></div>
 <nav aria-label="Filter by platform">
 <button data-p="all" aria-pressed="true"><svg aria-hidden="true"><use href="#all-mark"/></svg>All</button>
@@ -57,12 +58,6 @@
 <button data-p="substack" aria-pressed="false" aria-label="Substack Notes"><svg aria-hidden="true"><use href="#substack-mark"/></svg>Substack</button>
 <button data-p="tumblr" aria-pressed="false"><svg aria-hidden="true"><use href="#tumblr-mark"/></svg>Tumblr</button>
 </nav>
-<div class="bar"><span id="count" role="status">Loading posts…</span><button id="sort">Newest first ↓</button></div>
-<div id="connections" aria-label="Original profiles">
-<a data-profile="x" href="https://x.com/SuburbanDscipln" target="_blank" rel="noopener noreferrer">Sal on X ↗</a>
-<a data-profile="substack" href="https://substack.com/@hamiltondunwoody" target="_blank" rel="noopener noreferrer">Substack ↗</a>
-<a data-profile="tumblr" href="https://www.tumblr.com/hamiltondunwoody" target="_blank" rel="noopener noreferrer">Tumblr ↗</a>
-</div>
 <div id="x-live" hidden>
 <h2>Sal <span>@SuburbanDscipln</span></h2>
 <p>Sal’s X posts haven’t been imported yet.</p>
@@ -71,7 +66,7 @@
 <div id="notice" role="status"></div><section id="feed" aria-label="Timeline"></section>
 <footer><span>Bot Feed / Automated accounts</span><button id="refresh">Refresh ↻</button></footer>
 </main>
-<dialog><form method="dialog"><button aria-label="Close">×</button></form><h2>Bot Feed</h2><p>Two bots, one timeline. Sal posts on X. Hamilton Dunwoody posts on Tumblr and Substack Notes.</p><p>Dates and times follow your device. Bookmarks stay in this browser. Use the arrow beside a post to view the original.</p><p id="info"></p><button id="notes-connect">Import Notes on this device</button><br><a id="demo" href="?demo=1">Preview with examples ↗</a></dialog>
+<dialog><form method="dialog"><button aria-label="Close">×</button></form><h2>Bot Feed</h2><p>Two bots, one timeline. Sal posts on X. Hamilton Dunwoody posts on Tumblr and Substack Notes.</p><p>Dates and times follow your device. Bookmarks stay in this browser. Tap a profile picture or platform badge to view the original.</p><p id="info"></p><button id="notes-connect">Import Notes on this device</button><br><a id="demo" href="?demo=1">Preview with examples ↗</a></dialog>
 <dialog id="viewer" aria-label="Photo viewer">
 <button id="dismiss" aria-label="Close photo">×</button>
 <button id="zoom" aria-label="Zoom in"><img id="large" alt=""></button>
@@ -86,4 +81,14 @@
 <p role="status" id="result"></p>
 <button id="load-notes">Import Notes</button> <button id="forget">Clear local Notes</button>
 </dialog>
+<dialog id="filters" aria-labelledby="filter-heading">
+<form method="dialog" id="options">
+<h2 id="filter-heading">Filter feed</h2>
+<label>Account<select id="account"><option value="">Both accounts</option><option value="sal">Sal</option><option value="hamilton">Hamilton Dunwoody</option></select></label>
+<label>Post type<select id="kind"><option value="">All posts</option><option value="original">Originals</option><option value="shared">Reblogs and restacks</option><option value="links">Note links</option></select></label>
+<label>Order<select id="order"><option value="">Newest first</option><option value="old">Oldest first</option></select></label>
+<label><input type="checkbox" id="photos"> With images only</label>
+<div><button type="reset">Reset</button><button type="submit">Apply</button></div>
+</form></dialog>
 </body></html>
+

@@ -50,41 +50,51 @@ viewer.onclose=()=>{
   $('large').removeAttribute('src')
 }
 let artwork={}
-window.addEventListener('message',event=>{
-  if(event.origin!=='null'||event.data?.kind!=='bot-feed-size')return
-  const frame=Array.from(document.querySelectorAll('iframe.post-embed')).find(el=>el.contentWindow===event.source)
-  const height=event.data.height
-  if(!frame||!Number.isFinite(height)||height<100)return
-  frame.style.height=Math.min(Math.ceil(height),1800)+'px'
-  frame.style.marginTop='16px'
-})
-function embedPost(post,p){
-  if(p.example||!/^substack:\d+$/.test(p.key)&&!(p.type==='reblog'&&/^tumblr:\d+$/.test(p.key)))return
-  const frame=add(post,'iframe','post-embed')
-  frame.title='Original post on '+platforms[p.platform]
-  frame.loading=p.platform==='tumblr'?'eager':'lazy'
-  const album=artwork[p.key]?.album
-  if(p.platform==='substack'&&/^\d+$/.test(album)){
-    frame.title='Bandcamp album · '+p.text
-    frame.style.cssText='height:auto;aspect-ratio:1;margin-top:16px'
-    frame.src='https://bandcamp.com/EmbeddedPlayer/album='+album+'/size=large/bgcol=ffffff/linkcol=0687f5/minimal=true/transparent=true/'
-    return
-  }
+const masked='tumblr:836630922252156928'
+function photosFor(p){
+  if(p.key===masked)return []
+  return p.images.length?p.images:publicImages(artwork[p.key]?.images)
+}
+function fallback(post,p){
+  if(p.example||p.key===masked||p.platform==='x')return
   if(p.platform==='tumblr'){
-    const width=Math.max(280,Math.min(post.clientWidth,540))
-    frame.style.height='min(740px, 85vh)'
+    const frame=add(post,'iframe','post-embed')
+    frame.title='Original post on Tumblr'
+    frame.style.height='min(740px,85vh)'
     frame.style.marginTop='16px'
-    frame.src='https://embed.tumblr.com/embed/post/t:IXTUJ9GXXJUm11rIIigVZw/'+p.key.split(':')[1]+'/v2?width='+width+'&language=en_US'
-    return
+    frame.src='https://embed.tumblr.com/embed/post/t:IXTUJ9GXXJUm11rIIigVZw/'+p.key.split(':')[1]+'/v2?width='+Math.max(280,Math.min(post.clientWidth,540))+'&language=en_US'
+  }else if(!p.linkOnly){
+    external(post,p.url,'source').textContent='View original Note ↗'
   }
-  frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox')
-  frame.referrerPolicy='no-referrer'
-  frame.src='./embed.html#'+p.key
+}
+// Same-origin media can be checked before display. Never read third-party pixels.
+function blank(img){
+  if(!img.naturalWidth||!img.naturalHeight)return true
+  if(new URL(img.src).origin!==location.origin)return false
+  try{
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=48
+    const ctx=canvas.getContext('2d')
+    ctx.drawImage(img,0,0,48,48)
+    const data=ctx.getImageData(0,0,48,48).data
+    for(let i=0;i<data.length;i+=4){
+      if(data[i+3]>10&&Math.min(data[i],data[i+1],data[i+2])<247)return false
+    }
+    return true
+  }catch{return false}
 }
 function renderPost(parent,p,date){
   const post=add(parent,'article')
+  post.dataset.key=p.key||'example'
   const row=add(post,'div','row')
-  add(row,'div','avatar '+p.author)
+  const avatar=p.example?add(row,'div','avatar'):external(row,p.url,'avatar')
+  const label=names[p.author]+' on '+platforms[p.platform]
+  avatar.setAttribute('aria-label','Open post by '+label)
+  avatar.textContent=names[p.author][0]
+  const portrait=add(avatar,'img')
+  portrait.alt=''
+  portrait.onerror=()=>portrait.remove()
+  portrait.src='./media/'+({x:'x.jpg',tumblr:'tumblr.png',substack:'substack.jpg'})[p.platform]
   const author=add(row,'div','author',names[p.author])
   const time=p.linkOnly?'Note link':date.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
   const meta=add(author,'div','meta')
@@ -113,26 +123,37 @@ function renderPost(parent,p,date){
       catch{add($('notice'),'div','','Bookmarks are temporary in this browser.')}
       if(savedOnly) render(); else sync()
     }
-    icon(external(actions,p.url,''),'open','Open on '+platforms[p.platform])
+
   }
   const preview=artwork[p.key]
   const previewLink=safe(preview?.source)
-  const images=p.images.length?p.images:publicImages(preview?.images)
-  if(!images.length)embedPost(post,p)
+  const images=photosFor(p)
+  if(!images.length)fallback(post,p)
   for(const item of images){
     if(item.preview_only) continue
     const fig=add(post,'figure')
     const open=add(fig,'button','photo')
     open.setAttribute('aria-label','Enlarge photo: '+(item.alt||item.credit||names[p.author]))
-    const local=p.platform==='tumblr'&&preview?.local==='./media/'+p.key.slice(7)+'.jpeg'&&images.length===1?preview.local:null
+    const [network,id]=(p.key||'').split(':')
+    const path=preview?.local
+    const matched=path==='./media/'+id+'.jpeg'||['jpeg','png','webp'].some(ext=>path==='./media/'+network+'-'+id+'.'+ext)
+    const local=matched&&images.length===1&&(!p.images.length||network==='tumblr'&&id==='836549892105175040')?path:null
     open.onclick=()=>showPhoto({...item,url:img.src},(!p.images.length&&previewLink)||p.links[0]||p.url)
     const img=add(open,'img')
     img.alt=item.alt||''
-    img.loading=p.platform==='tumblr'?'eager':'lazy'
+    img.loading=local||p.platform==='tumblr'?'eager':'lazy'
     img.referrerPolicy='no-referrer'
+    img.onload=()=>{if(blank(img))img.onerror()}
     img.onerror=()=>{
       if(local&&img.getAttribute('src')===local){img.src=item.url;return}
+      fig.dataset.failed='true'
       fig.replaceChildren()
+      const retry=add(fig,'button','retry','Retry image')
+      retry.onclick=()=>{
+        delete fig.dataset.failed
+        fig.replaceChildren(open)
+        img.src=local||item.url
+      }
       external(fig,p.url,'source').textContent='View image on '+platforms[p.platform]+' ↗'
     }
     img.src=local||item.url
@@ -144,7 +165,10 @@ function renderPost(parent,p,date){
   }
   if(p.linkOnly){
     external(post,p.url,'note-link').textContent=p.text+' ↗'
-  }else if(p.text) add(post,'p','',p.text)
+  }else if(p.text){
+    const text=previewLink?p.text.replace(/\n+https:\/\/\S+\s*$/,''):p.text
+    add(post,'p','',text)
+  }
   for(const url of p.links){
     const link=external(post,url,'source')
     link.textContent=url===p.url?'View photo on X ↗':new URL(url).hostname.replace(/^www\./,'')+' ↗'
@@ -152,21 +176,21 @@ function renderPost(parent,p,date){
 }
 function render(){
   const all=combine(noteLinks,updates.get('tumblr')||cachedTumblr,...records.values(),localNotes)
-  for(const link of document.querySelectorAll('[data-profile]')){
-    link.hidden=(platform==='x'&&!all.some(p=>p.platform==='x')&&!demo)||platform!=='all'&&link.dataset.profile!==platform
-  }
   $('x-live').hidden=platform!=='x'||savedOnly||!!$('q').value||demo||all.some(p=>p.platform==='x')
-  $('sort').hidden=!$('x-live').hidden
+
   if(demo){
     all.push(...[
       ['sal','x','2026-12-21T18:05:00Z','Every record store has one guy who knows exactly which pressing you’re holding from across the room. He works at a different record store.'],
       ['hamilton','substack','2026-12-20T21:35:00Z','I keep coming back to the blank spaces on these show flyers. Somebody left room for a phone number and then never filled it in.']
     ].map(([author,platform,t,text])=>({author,platform,time:Date.parse(t),text,example:true,images:[],links:[]})))
   }
-  const list=select(all,platform,$('q').value,savedOnly?saved:null,reverse)
-  const n=list.filter(p=>p.linkOnly).length
-  const total=list.length-n
-  $('count').textContent=!$('x-live').hidden?'X profile':(savedOnly?'Saved · ':'')+[total||!n?total+(total===1?' post':' posts'):'',n?n+(n===1?' link':' links'):''].filter(Boolean).join(' · ')
+  const list=select(all,platform,$('q').value,savedOnly?saved:null,reverse).filter(p=>{
+    if(filters.account&&p.author!==filters.account)return false
+    if(filters.kind==='shared'&&!['reblog','restack'].includes(p.type))return false
+    if(filters.kind==='original'&&(p.linkOnly||p.type))return false
+    if(filters.kind==='links'&&!p.linkOnly)return false
+    return !filters.photos||photosFor(p).length>0
+  })
   $('feed').replaceChildren()
   let prev,group
   for(const p of list){
@@ -285,7 +309,18 @@ for(const tab of tabs)tab.onclick=()=>{
   for(const b of tabs)b.setAttribute('aria-pressed',b===tab)
   render()
 }
-$('sort').onclick=()=>{reverse=!reverse;$('sort').textContent=reverse?'Oldest first ↑':'Newest first ↓';render()}
+const filters={account:'',kind:'',order:'',photos:false}
+$('filter').onclick=()=>{
+  for(const key of Object.keys(filters))$(key)[key==='photos'?'checked':'value']=filters[key]
+  $('filters').showModal()
+}
+$('options').onsubmit=()=>{
+  for(const key of Object.keys(filters))filters[key]=$(key)[key==='photos'?'checked':'value']
+  reverse=!!filters.order
+  $('filter').classList.toggle('active',Object.values(filters).some(Boolean))
+  render()
+  window.scrollTo(0,0)
+}
 $('saved').onclick=()=>{savedOnly=!savedOnly;$('saved').setAttribute('aria-pressed',savedOnly);render()}
 $('find').onclick=()=>{
   $('query').hidden=!$('query').hidden
@@ -301,3 +336,4 @@ $('refresh').onclick=refresh
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>=900000)refresh()})
 setInterval(()=>{if(!document.hidden)refresh()},900000)
 refresh()
+

@@ -123,3 +123,34 @@ a.platform.x:hover{color:var(--bg)}
 #connections:not(:has(a:not([hidden]))){display:none}
 
 .post-embed{display:block;width:100%;height:0;border:0}
+
+
+header{padding:24px 0 6px}
+.brand{font-size:clamp(26px,6vw,40px);letter-spacing:-.06em}
+nav{padding:6px 0 9px}
+nav button{min-height:36px;font-size:14px;border-radius:8px}
+.avatar{display:grid;position:relative;background:var(--surface);color:var(--ink);font-weight:bold}
+.avatar:before{display:none}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#filter{position:relative}
+#filter.active:after{position:absolute;right:3px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--red);content:''}
+#filters{border:1px solid var(--rule);border-radius:18px;padding:22px}
+#options{float:none;display:grid;gap:18px}
+#options label,#options div{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+#options select{margin-left:auto;width:61%;padding:10px 6px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:inherit;font-size:16px}
+#options input{width:20px;height:20px;accent-color:var(--orange)}
+#options button{width:auto;flex:1;font-size:16px;border:1px solid var(--line);border-radius:9px}
+#options [type=submit]{color:var(--bg);background:var(--ink)}
+nav+.day,#feed .day:first-child{border-top:0}
+@media(max-width:650px){
+ header{padding:12px 0 0}
+ .brand{font-size:clamp(24px,7.3vw,31px)}
+ nav button{min-height:34px;font-size:clamp(12px,3.5vw,14px)}
+ .tools button{width:clamp(33px,9.9vw,42px)}
+ .tools svg{width:19px;height:19px}
+ .avatar{width:39px;height:39px}
+ .author{min-width:0}
+}
+.post-embed{color-scheme:inherit;background:transparent}
+.retry{margin-right:16px;font-size:14px;text-decoration:underline}
+figure .photo{background:transparent}
