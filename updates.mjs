@@ -3,6 +3,7 @@ import {fromNotes,fromSal} from './sources.mjs'
 
 // Only publisher-confirmed records belong in these optional, read-only feeds.
 export const sources = {
+  live:'https://hamiltondunwoody.tumblr.com/rss',
   tumblr:'https://raw.githubusercontent.com/hellomarcog/bot-feed/main/data/tumblr.json'
 }
 
@@ -32,7 +33,8 @@ export function parseTumblr(xml){
   for(const item of doc.querySelectorAll('channel > item')){
     const field=name=>item.querySelector(name)?.textContent.trim()||''
     const row=tumblrPost(field('link'),field('pubDate'),field('description'))
-    if(row)rows.push(row)
+    if(!row)throw Error('Incomplete Tumblr RSS')
+    rows.push(row)
   }
   if(!rows.length)throw Error('Empty RSS')
   return read('hamilton',rows)
@@ -54,5 +56,7 @@ export async function pull(platform,url){
   const response=await fetch(url,{cache:'no-store',credentials:'same-origin',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)})
   if(response.status===204||response.status===404)return null
   if(!response.ok)throw Error('Source unavailable')
+  if(platform==='live')return parseTumblr(await response.text())
   return platform==='tumblr'?read('hamilton',await response.json()):confirmed(platform,await response.json())
 }
+

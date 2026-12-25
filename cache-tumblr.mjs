@@ -13,4 +13,10 @@ print(json.dumps([[i.findtext(k,"").strip() for k in ("link","pubDate","descript
 const rows=items.map(fields=>tumblrPost(...fields))
 if(!rows.length||rows.some(row=>!row))throw Error('Incomplete Tumblr response')
 read('hamilton',rows)
-writeFileSync('data/tumblr.json',JSON.stringify(rows,null,2)+'\n')
+// RSS is a rolling window. Keep earlier entries and update matching IDs.
+const stored=JSON.parse(readFileSync('data/tumblr.json','utf8'))
+read('hamilton',stored)
+const merged=new Map([...stored,...rows].map(row=>[row.id,row]))
+const archive=[...merged.values()].sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at))
+writeFileSync('data/tumblr.json',JSON.stringify(archive,null,2)+'\n')
+

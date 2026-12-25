@@ -34,6 +34,7 @@ export function read(author, rows){
     result.set(key,{author,key,time,url,text:p.text,platform:p.platform,
       type:['reblog','reply','restack'].includes(p.type)?p.type:'',
       links:[...new Set([...(p.links||[]),p.parent_url].map(safe).filter(Boolean))],
+      card:p.platform==='substack'&&p.card?{title:String(p.card.title||''),description:String(p.card.description||''),thumbnail:safe(p.card.thumbnail)}:undefined,
       images:publicImages(p.images||p.image_urls||[])})
   }
   return [...result.values()]
@@ -43,3 +44,4 @@ export function select(rows,platform,q,saves,reverse){
     (!saves||saves.has(p.key)) && [p.text,names[p.author],platforms[p.platform],...p.links].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a,b)=>reverse?a.time-b.time:b.time-a.time)
 }
+

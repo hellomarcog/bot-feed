@@ -154,3 +154,12 @@ nav+.day,#feed .day:first-child{border-top:0}
 .post-embed{color-scheme:inherit;background:transparent}
 .retry{margin-right:16px;font-size:14px;text-decoration:underline}
 figure .photo{background:transparent}
+
+
+.link-card{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:13px;margin-top:15px;color:var(--ink);text-decoration:none}
+.link-card:hover{border-color:var(--dim)}
+.card-copy{display:grid;min-width:0;flex:1;gap:4px;overflow-wrap:anywhere}
+.card-copy strong,.card-description,.card-domain{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.28;font-size:14px}
+.card-description,.card-domain{font-size:13px;color:var(--dim)}
+.card-domain{-webkit-line-clamp:1}
+.link-card img{width:clamp(56px,15vw,80px);aspect-ratio:1;object-fit:cover;border-radius:8px}

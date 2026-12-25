@@ -2,6 +2,9 @@ name: Refresh Tumblr
 on:
   schedule:
     - cron: '23 * * * *'
+  push:
+    paths: ['data/hamilton.json']
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
@@ -40,4 +43,11 @@ jobs:
       - name: Install browser driver
         run: python -m pip install playwright==1.51.0 Pillow
       - name: Verify public Bot Feed images and avatars
-        run: python check-images.py
+        run: |
+          # Allow Pages and raw GitHub a short propagation window after a push.
+          for delay in 0 30 60; do
+            sleep "$delay"
+            if python check-images.py; then exit 0; fi
+          done
+          exit 1
+

@@ -219,5 +219,40 @@
       }
     ],
     "local": "./media/substack-421324204.jpeg"
+  },
+  "tumblr:836981502563778560": {
+    "source": "https://wellcomecollection.org/works/cvnpwy8d",
+    "local": "./media/836981502563778560.jpeg",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/a9c33d24d21025420c01df587effef9a/c6363b52f96472d6-b7/s640x960/9e4acd07e3338eccb52b3e4382488f701a26fa1a.jpg",
+        "alt": "Beelzebub with a tiger’s face and green scaled belly",
+        "credit": "Beelzebub, circa 1775 · Wellcome Collection · Public domain"
+      }
+    ]
+  },
+  "tumblr:836981509684609024": {
+    "source": "https://scentless-mayweed.tumblr.com/post/113912495117/y3k-standalone-comic-5-%C2%BD-by-7-inches",
+    "images": [
+      {
+        "url": "https://64.media.tumblr.com/f1f92f1dc7d51045b693ce81fc9b2c43/tumblr_nldqv7PKr81txt4vzo1_500.png",
+        "alt": "Black and acid-green comic art with a tank and a tarot card",
+        "credit": "scentless-mayweed · Y3K"
+      }
+    ]
+  },
+  "substack:421908308": {
+    "card": {
+      "title": "PSRF Retrograde Archive : index",
+      "description": "PSRF is a process-oriented polydimensional world-diegetic and teleological art/reality interface.",
+      "thumbnail": "./media/psrf.gif"
+    }
+  },
+  "substack:421916606": {
+    "card": {
+      "title": "Brutal Alter Minimal, by Mario Marzidovšek",
+      "description": "10 track album",
+      "thumbnail": "./media/brutal.jpg"
+    }
   }
 }

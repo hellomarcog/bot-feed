@@ -63,8 +63,7 @@ function fallback(post,p){
     frame.style.height='min(740px,85vh)'
     frame.style.marginTop='16px'
     frame.src='https://embed.tumblr.com/embed/post/t:IXTUJ9GXXJUm11rIIigVZw/'+p.key.split(':')[1]+'/v2?width='+Math.max(280,Math.min(post.clientWidth,540))+'&language=en_US'
-  }else if(!p.linkOnly){
-    external(post,p.url,'source').textContent='View original Note ↗'
+
   }
 }
 // Same-origin media can be checked before display. Never read third-party pixels.
@@ -82,6 +81,27 @@ function blank(img){
     }
     return true
   }catch{return false}
+}
+function linkCard(post,url,meta={}){
+  const dest=new URL(url)
+  const domain=dest.hostname.replace(/^www\./,'')
+  const card=external(post,url,'link-card')
+  const copy=add(card,'span','card-copy')
+  add(copy,'span','card-domain',domain)
+  let slug=dest.pathname.split('/').filter(Boolean).pop()||''
+  try{slug=decodeURIComponent(slug)}catch{}
+  slug=slug.replace(/[-_]+/g,' ').replace(/\.(html?|php)$/i,'').trim()
+  add(copy,'strong','',meta.title||slug.charAt(0).toUpperCase()+slug.slice(1)||'Open link')
+  if(meta.description)add(copy,'span','card-description',meta.description)
+  const thumb=meta.thumbnail
+  if(thumb&&(/^\.\/media\/[a-z0-9_-]+\.(gif|png|jpe?g|webp)$/i.test(thumb)||safe(thumb))){
+    const img=add(card,'img')
+    img.alt=''
+    img.referrerPolicy='no-referrer'
+    img.onerror=()=>{card.dataset.failed='true';img.remove()}
+    img.onload=()=>{if(blank(img))img.onerror()}
+    img.src=thumb
+  }
 }
 function renderPost(parent,p,date){
   const post=add(parent,'article')
@@ -169,13 +189,20 @@ function renderPost(parent,p,date){
     const text=previewLink?p.text.replace(/\n+https:\/\/\S+\s*$/,''):p.text
     add(post,'p','',text)
   }
+  if(p.platform==='substack'&&!images.length&&!p.linkOnly){
+    for(const [i,url] of p.links.entries())linkCard(post,url,i===0?(preview?.card||p.card||{}):{})
+    return
+  }
   for(const url of p.links){
     const link=external(post,url,'source')
     link.textContent=url===p.url?'View photo on X ↗':new URL(url).hostname.replace(/^www\./,'')+' ↗'
   }
 }
+function tumblrRows(){
+  return combine(cachedTumblr,updates.get('tumblr')||[],updates.get('live')||[])
+}
 function render(){
-  const all=combine(noteLinks,updates.get('tumblr')||cachedTumblr,...records.values(),localNotes)
+  const all=combine(noteLinks,tumblrRows(),...records.values(),localNotes)
   $('x-live').hidden=platform!=='x'||savedOnly||!!$('q').value||demo||all.some(p=>p.platform==='x')
 
   if(demo){
@@ -241,20 +268,18 @@ async function refresh(){
     }catch{errors.push(names[author])}
   }))
   render()
-  const previousTumblr=JSON.stringify(updates.get('tumblr')||cachedTumblr)
   const status={}
-  await Promise.all(Object.entries(sources).map(async ([platform,url])=>{
-    if(!url){status[platform]='saved posts only';return}
+  await Promise.all(Object.entries(sources).map(async ([key,url])=>{
     try{
-      const rows=await pull(platform,url)
-      if(rows===null){status[platform]='saved posts only';return}
-      updates.set(platform,rows)
-      status[platform]=rows.length+' received'
-    }catch{
-      status[platform]='unavailable'
-      errors.push(platforms[platform])
-    }
+      const rows=await pull(key,url)
+      if(!rows?.length)throw Error('Empty source')
+      const before=JSON.stringify(tumblrRows())
+      updates.set(key,rows)
+      status[key]=rows.length
+      if(JSON.stringify(tumblrRows())!==before)render()
+    }catch{status[key]=0}
   }))
+  if(!status.live)errors.push('live Tumblr posts')
   lastCheck=Date.now()
   $('notice').replaceChildren()
   if(errors.length)add($('notice'),'div','','Could not update '+errors.join(' and ')+'. Showing available posts. Try Refresh.')
@@ -262,8 +287,9 @@ async function refresh(){
     $('notice').append('Preview includes fictional examples. ')
     add($('notice'),'a','','Exit preview').href='./'
   }
-  $('info').textContent='Checked at '+new Date().toLocaleTimeString()+'. '+Object.keys(sources).map(k=>platforms[k]+' · '+status[k]).join('. ')+'. Tumblr checks hourly. X and Notes follow publisher updates on GitHub. Reader refreshes every 15 minutes while open.'
-  if(JSON.stringify(updates.get('tumblr')||cachedTumblr)!==previousTumblr)render()
+  $('info').textContent='Checked at '+new Date().toLocaleTimeString()+'. '+(status.live?
+    'Tumblr RSS returned '+status.live+' recent posts.':'Live Tumblr check failed. Showing saved posts.')+
+    ' The reader checks again every 15 minutes while open. X and Notes follow publisher updates on GitHub.'
   busy=false
   $('refresh').disabled=false
 }
@@ -336,4 +362,5 @@ $('refresh').onclick=refresh
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>=900000)refresh()})
 setInterval(()=>{if(!document.hidden)refresh()},900000)
 refresh()
+
 

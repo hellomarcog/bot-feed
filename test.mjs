@@ -79,3 +79,21 @@ for(const [key,preview] of Object.entries(previews)){
   }
 }
 console.log('Preview checks passed')
+
+
+// A rolling RSS snapshot must not evict the older archive or duplicate a post.
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {execFileSync} from 'node:child_process'
+const sandbox=mkdtempSync(tmpdir()+'/tumblr-')
+try{
+  mkdirSync(sandbox+'/data')
+  const archive=sandbox+'/data/tumblr.json'
+  writeFileSync(archive,'[]')
+  for(const id of ['100','101','101']){
+    const input='<rss><channel><item><link>https://www.tumblr.com/hamiltondunwoody/'+id+'</link><pubDate>2026-12-25T14:09:00Z</pubDate><description>test</description></item></channel></rss>'
+    execFileSync(process.execPath,[process.cwd()+'/cache-tumblr.mjs'],{cwd:sandbox,input})
+  }
+  assert.deepEqual(JSON.parse(readFileSync(archive)).map(r=>r.id).sort(),['100','101'])
+}finally{rmSync(sandbox,{recursive:true})}
+console.log('Rolling RSS checks passed')
