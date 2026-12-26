@@ -97,3 +97,16 @@ try{
   assert.deepEqual(JSON.parse(readFileSync(archive)).map(r=>r.id).sort(),['100','101'])
 }finally{rmSync(sandbox,{recursive:true})}
 console.log('Rolling RSS checks passed')
+
+const mediaURL='https://64.media.tumblr.com/abc/image.jpg'
+const markup='<img src="'+mediaURL+'" alt="Lines &amp; shapes"><img src="'+mediaURL+'">'
+const rssPost=(html,id='123')=>tumblrPost('https://www.tumblr.com/hamiltondunwoody/'+id,blog.published_at,html)
+const repost=rssPost(markup+'<a href="https://artist.tumblr.com/post/456" class="tumblr_blog">artist</a><blockquote>other</blockquote><p>ours</p>')
+assert.equal(repost.text,'ours')
+assert.equal(repost.links[0],'https://artist.tumblr.com/post/456')
+assert.deepEqual(read('hamilton',[repost])[0].rssImages.map(i=>i.url),[mediaURL])
+assert.equal(rssPost(markup,'836630922252156928').rssImages,undefined)
+assert.equal(rssPost('<div class="sensitive-media">'+markup+'</div>').rssImages,undefined)
+assert.equal(rssPost('<img src="https://media.tumblr.com.bad.test/a.png">').rssImages,undefined)
+assert.equal(rssPost('<p>text only</p>').rssImages,undefined)
+console.log('Tumblr media checks passed')

@@ -21,7 +21,20 @@ export function tumblrPost(url,date,description){
       const n=Number(key.slice(1).replace(/^x/i,'0x'))
       return n>0&&n<=0x10ffff?String.fromCodePoint(n):''
     }).trim()
-  return {url,id:match[1],platform:'tumblr',type:reblog?'reblog':'original',
+  // RSS contains markup even for covered posts. Only copy public Tumblr media URLs.
+  const hidden=match[1]==='836630922252156928'||/\b(?:content-warning|sensitive-media|media-mask|mature-content)\b/i.test(description)
+  const media=new Map()
+  if(!hidden)for(const [tag] of description.matchAll(/<img\b[^>]*>/gi)){
+    const src=safe(tag.match(/\ssrc\s*=\s*["']([^"']+)["']/i)?.[1]?.replaceAll('&amp;','&'))
+    if(!src||!/^https:\/\/(?:\d+\.)?media\.tumblr\.com\/[^?#]+\.(?:jpe?g|gif|png|webp|avif)(?:\?|$)/i.test(src))continue
+    const alt=tag.match(/\salt\s*=\s*"([^"]*)"/i)?.[1]?.replaceAll('&amp;','&')||''
+    media.set(src,{url:src,alt})
+  }
+  const parent=safe(description.match(/<a\b(?=[^>]*\bclass=["']tumblr_blog["'])[^>]*\shref=["']([^"']+)["']/i)?.[1])
+  const source=parent&&/(^|\.)tumblr\.com$/.test(new URL(parent).hostname)?parent:
+    safe(text.match(/(?:^|\s)(https:\/\/\S+)\s*$/)?.[1])
+  return {...(media.size?{rssImages:[...media.values()]}:{}),...(source?{links:[source]}:{}),
+    url,id:match[1],platform:'tumblr',type:reblog?'reblog':'original',
     text:text||'View this post on Tumblr',published_at:new Date(date).toISOString()}
 }
 
@@ -59,4 +72,3 @@ export async function pull(platform,url){
   if(platform==='live')return parseTumblr(await response.text())
   return platform==='tumblr'?read('hamilton',await response.json()):confirmed(platform,await response.json())
 }
-

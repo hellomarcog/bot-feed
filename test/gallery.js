@@ -64,7 +64,8 @@ const siteRoot=new URL('../',import.meta.url)
 const localMedia=path=>typeof path==='string'&&/^\.\/media\/[a-zA-Z0-9_-]+\.(jpg|jpeg|gif|png|webp)$/.test(path)?new URL(path,siteRoot).href:null
 function prepare(p){
   const preview=art[p.key]||{}, card=preview.card||p.card||{}
-  const images=p.images.length?p.images:publicImages(preview.images)
+  const curated=publicImages(preview.images)
+  const images=p.images.length?p.images:curated.length?curated:(p.rssImages||[])
   const urls=[]
   if(p.key!=='tumblr:836630922252156928'){
     if(!p.images.length||p.key==='tumblr:836549892105175040')urls.push(localMedia(preview.local))

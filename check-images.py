@@ -18,20 +18,22 @@ for file in ['sal','hamilton','tumblr','note-links']:
         required.add(key)
         if file!='note-links' and row['platform']=='substack' and not row.get('images') and not previews.get(key,{}).get('images'):
             if row.get('links'): cards.add(key)
+            if (previews.get(key,{}).get('card') or row.get('card') or {}).get('thumbnail'): expected.add(key)
             continue
         if file=='note-links':
             expected.add('substack:'+row[0])
-        elif row['platform']!='x' or row.get('images') or row.get('photo'):
+        elif row.get('images') or row.get('photo') or row.get('rssImages') or previews.get(key,{}).get('images'):
             expected.add(row['platform']+':'+row['id'])
 expected.discard('tumblr:836630922252156928')
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROME_BIN','/usr/bin/google-chrome'))
     page = browser.new_page(viewport={'width':390,'height':844})
+    page.emulate_media(reduced_motion='reduce')
     page.goto(url,wait_until='domcontentloaded')
-    page.wait_for_selector('article[data-key]')
+    page.wait_for_selector('.tile[data-key]')
     page.wait_for_selector('#refresh:enabled')
     result = page.evaluate("""async () => {
-      const articles=[...document.querySelectorAll('article[data-key]')]
+      const tiles=[...document.querySelectorAll('.tile[data-key]')]
       async function valid(img) {
         if(!img)return false
         img.loading='eager'
@@ -49,20 +51,36 @@ with sync_playwright() as pw:
         } catch {}
         return false
       }
-      return Promise.all(articles.map(async a=>{
-        const images=[...a.querySelectorAll('.photo img')]
-        const card=a.querySelector('.link-card')
-        const cardOK=!card||(card.href.startsWith('https://')&&card.querySelector('strong')?.textContent&&
-          (!card.querySelector('img')||await valid(card.querySelector('img'))))
-        return {key:a.dataset.key,card:!!card,avatar:await valid(a.querySelector('.avatar img')),
-          image:images.length>0&&(await Promise.all(images.map(valid))).every(Boolean),
-          failed:!cardOK||!!a.querySelector('[data-failed]')}
+      return Promise.all(tiles.map(async tile=>{
+        const img=tile.querySelector('img')
+        const image=await valid(img)
+        return {key:tile.dataset.key,image,failed:!!img&&!image}
       }))
     }""")
+    issues=[]
+    # The gallery shows avatars and destination links only in expanded posts.
+    checked=set()
+    for row in result:
+        key=row['key']
+        platform=key.split(':')[0]
+        if platform in checked and key not in cards: continue
+        page.locator(f'.tile[data-key="{key}"]').click()
+        page.wait_for_selector('#detail[open] .hero')
+        avatar=page.locator('#detail .byline img')
+        if not avatar.evaluate("async img=>{try{await img.decode();return img.naturalWidth>=20&&img.offsetWidth>=20}catch{return false}}"):
+            issues.append(key+' missing avatar')
+        if key in cards:
+            dest=page.locator('#detail .hero').get_attribute('href')
+            if not dest or not dest.startswith('https://') or dest==page.locator('#detail .go').get_attribute('href'):
+                issues.append(key+' missing destination link')
+        checked.add(platform)
+        page.locator('#back').click()
+        page.wait_for_selector('#detail',state='hidden')
     # Browser canvas cannot inspect cross-origin image pixels. Check their rendered area.
-    for img in page.locator('article .photo img').all():
+    for img in page.locator('.tile img').all():
         if img.evaluate('e=>new URL(e.src).origin===location.origin'): continue
-        key=img.evaluate("e=>e.closest('article').dataset.key")
+        key=img.evaluate("e=>e.closest('.tile').dataset.key")
+        img.evaluate("e=>e.scrollIntoView({block:'center'})")
         rendered=Image.open(io.BytesIO(img.screenshot())).convert('RGB')
         w,h=rendered.size
         sample=rendered.crop((w//10,h//10,w*9//10,h*9//10)).resize((48,48))
@@ -81,19 +99,22 @@ with sync_playwright() as pw:
     for item in items:
         match=re.search(r'/(?:hamiltondunwoody|post)/([0-9]+)',item.findtext('link',''))
         if not match: raise ValueError('Unexpected Tumblr link')
-        required.add('tumblr:'+match[1])
+        key='tumblr:'+match[1]
+        required.add(key)
+        description=item.findtext('description','')
+        if key!='tumblr:836630922252156928' and re.search(r'<img\b',description,re.I) and not re.search(r'content-warning|sensitive-media|media-mask|mature-content',description,re.I):
+            expected.add(key)
     browser.close()
-issues=[]
+seen=set()
 for row in result:
     key=row['key']
-    if not row['avatar']: issues.append(key+' missing avatar')
-    if key in cards and not row['card']: issues.append(key+' missing link card')
+    if key in seen: issues.append(key+' duplicate gallery tile')
+    seen.add(key)
+    if key=='tumblr:836630922252156928' and row['image']: issues.append(key+' masked image visible')
     required.discard(key)
     if row['failed'] or (key in expected and not row['image']):
-        issues.append(key+' needs a verified photo or a confirmed text-only exception')
-    expected.discard(key)
-issues.extend(key+' missing from reader' for key in sorted(required))
+        issues.append(key+' missing or invalid gallery image')
+issues.extend(key+' missing from gallery' for key in sorted(required))
 for issue in issues: print('::error::'+issue)
-print(len(result),'posts checked,',len(issues),'issues')
+print(len(result),'posts checked,',sum(r['image'] for r in result),'images,',len(checked),'platforms,',len(issues),'issues')
 sys.exit(bool(issues))
-

@@ -53,7 +53,8 @@ let artwork={}
 const masked='tumblr:836630922252156928'
 function photosFor(p){
   if(p.key===masked)return []
-  return p.images.length?p.images:publicImages(artwork[p.key]?.images)
+  const curated=publicImages(artwork[p.key]?.images)
+  return p.images.length?p.images:curated.length?curated:(p.rssImages||[])
 }
 function fallback(post,p){
   if(p.example||p.key===masked||p.platform==='x')return
@@ -369,5 +370,3 @@ $('refresh').onclick=refresh
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastCheck>=900000)refresh()})
 setInterval(()=>{if(!document.hidden)refresh()},900000)
 refresh()
-
-
