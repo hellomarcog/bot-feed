@@ -60,7 +60,8 @@ const aspects={
   "836806436135878656.jpeg": 0.81633,
   "836708926639718400.jpeg": 0.77022
 }
-const localMedia=path=>typeof path==='string'&&/^\.\/media\/[a-zA-Z0-9_-]+\.(jpg|jpeg|gif|png|webp)$/.test(path)?'.'+path:null
+const siteRoot=new URL('../',import.meta.url)
+const localMedia=path=>typeof path==='string'&&/^\.\/media\/[a-zA-Z0-9_-]+\.(jpg|jpeg|gif|png|webp)$/.test(path)?new URL(path,siteRoot).href:null
 function prepare(p){
   const preview=art[p.key]||{}, card=preview.card||p.card||{}
   const images=p.images.length?p.images:publicImages(preview.images)
@@ -104,7 +105,7 @@ async function refresh(){
   const errors=[]
   async function load(name){
     try{
-      const res=await fetch('../data/'+name+'.json',{cache:'no-cache'})
+      const res=await fetch(new URL('data/'+name+'.json',siteRoot),{cache:'no-cache'})
       if(!res.ok)throw Error()
       const data=await res.json()
       if(name==='link-images')art=data
@@ -314,7 +315,7 @@ function present(index){
   const by=link(copy,p.url,'byline')
   const portrait=el(by,'img')
   portrait.alt=''
-  portrait.src='../media/'+({x:'x.jpg',substack:'substack.jpg',tumblr:'tumblr.png'})[p.platform]
+  portrait.src=siteRoot.href+'media/'+({x:'x.jpg',substack:'substack.jpg',tumblr:'tumblr.png'})[p.platform]
   const author=el(by,'strong','',names[p.author])
   const date=new Date(p.day?p.day+'T12:00:00':p.time)
   const stamp=date.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+
