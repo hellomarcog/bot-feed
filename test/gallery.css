@@ -61,3 +61,14 @@ dialog::backdrop{background:transparent}
 @media(min-width:1300px){#grid:not(.single){--cols:5}.tile .words{min-height:18cqw}}
 @media(hover:hover){button:hover,footer a:hover{color:var(--accent)}.tile:hover img{opacity:.91}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#info{box-sizing:border-box;width:min(400px,calc(100% - 32px));height:fit-content;max-height:85%;margin:auto;padding:12px 20px 10px;background:#1c1d20;border:1px solid #38393c;border-radius:20px}
+#info::backdrop{background:rgba(0,0,0,.68)}
+.info-head,#info>a{display:flex;align-items:center;justify-content:space-between}
+.info-head h2{font-size:21px;letter-spacing:-.04em;margin:0}
+.info-head button{margin-right:-10px;width:44px}
+#info p{line-height:1.5;color:#d2d2d5;margin:5px 0 18px}
+#info p a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#info>a{min-height:52px;font-weight:550;border-top:1px solid #38393c}
+#info>a svg{width:17px;height:17px;color:var(--accent)}
+#info>a:hover{color:var(--accent)}
