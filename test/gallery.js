@@ -226,7 +226,7 @@ function face(parent,p,large=false){
     box.style.setProperty('--ink',tint<12?'#1a1b20':'#faf6ed')
     el(box,'span','',text)
     if(!large&&p.urls.length){missing.add(p.key);if(filters.photos)parent.hidden=true}
-    if(!large){parent.style.contentVisibility='visible';schedule()}
+    if(!large)schedule()
   }
   const urls=p.urls.filter(url=>!failed.has(url))
   if(!urls.length)words()
@@ -242,6 +242,7 @@ function face(parent,p,large=false){
       img.sizes=tileSizes()
     }
     img.style.aspectRatio=ratios.get(p.key)||aspects[urls[0].split('/').pop()]||'1'
+    if(!large)box.style.aspectRatio=img.style.aspectRatio
     img.onload=()=>{
       if(!img.naturalWidth)return img.onerror()
       const ratio=img.naturalWidth/img.naturalHeight
@@ -260,14 +261,14 @@ function face(parent,p,large=false){
         }catch{}
       }
       img.style.aspectRatio=ratio
-      if(!large)parent.style.contentVisibility='visible'
+      if(!large)box.style.aspectRatio=ratio
       if(ratios.get(p.key)!==ratio){ratios.set(p.key,ratio);schedule()}
     }
     img.onerror=()=>{
       if(img.srcset){img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=img.src;return}
       failed.add(img.getAttribute('src'))
       if(urls.length)img.src=urls.shift()
-      else{img.remove();words()}
+      else{img.remove();box.style.aspectRatio="";words()}
     }
     img.src=urls.shift()
   }
@@ -288,14 +289,11 @@ function layout(){
   for(const node of nodes){
     if(node.style.width!==width+'px'){
       node.style.width=width+'px'
-      node.style.contentVisibility='visible'
     }
   }
   const sizes=nodes.map(node=>node.offsetHeight)
   nodes.forEach((node,i)=>{
     const col=heights.indexOf(Math.min(...heights))
-    node.style.containIntrinsicSize='auto '+sizes[i]+'px'
-    node.style.contentVisibility='auto'
     node.style.left=col*(width+gap)+'px'
     node.style.top=heights[col]+'px'
     heights[col]+=sizes[i]+gap
@@ -373,9 +371,14 @@ for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>{
   reset()
 }
 $('saved').onclick=()=>{onlySaved=!onlySaved;reset()}
+const reflows=new Map()
 $('layout').onclick=()=>{
-  const anchor=Array.from(grid.children).find(n=>n.getBoundingClientRect().bottom>120)
-  const top=anchor?.getBoundingClientRect().top
+  const nodes=Array.from(grid.children).filter(node=>!node.hidden)
+  const edge=document.querySelector('header').getBoundingClientRect().bottom
+  const before=nodes.map(node=>node.getBoundingClientRect())
+  const anchor=before.findIndex(rect=>rect.bottom>edge+8)
+  for(const animation of reflows.values())animation.cancel()
+  reflows.clear()
   single=!single
   persist('gallery-single',single)
   for(const img of grid.querySelectorAll('img[srcset]'))img.sizes=tileSizes()
@@ -383,8 +386,31 @@ $('layout').onclick=()=>{
   layout()
   $('layout').querySelector('use').setAttribute('href',single?'#two':'#one')
   $('layout').setAttribute('aria-label',single?'Switch to grid':'Switch to one column')
-  if(anchor&&scrollY>0)window.scrollBy(0,anchor.getBoundingClientRect().top-top)
+  if(anchor>=0&&scrollY>0){
+    const rect=nodes[anchor].getBoundingClientRect()
+    // Keep the portion of a tall photo under the header in view.
+    const offset=Math.max(0,edge-before[anchor].top)
+    const target=offset?edge-offset*rect.height/before[anchor].height:before[anchor].top
+    window.scrollBy(0,rect.top-target)
+    shade()
+  }
+  if(reduce.matches||!grid.animate)return
+  const after=nodes.map(node=>node.getBoundingClientRect())
+  const onScreen=r=>r.bottom>edge-24&&r.top<innerHeight+24
+  nodes.forEach((node,i)=>{
+    const a=before[i],b=after[i]
+    if(!b.width||!b.height||(!onScreen(a)&&!onScreen(b)))return
+    const dx=a.left-b.left,dy=a.top-b.top
+    const transform='translate('+dx+'px,'+dy+'px) scale('+a.width/b.width+','+a.height/b.height+')'
+    const start={transform,transformOrigin:'0 0'},end={transform:'none',transformOrigin:'0 0'}
+    if(!onScreen(a))start.opacity=0
+    if(!onScreen(b)){start.opacity=1;end.opacity=0}
+    const anim=node.animate([start,end],{duration:390,easing:'cubic-bezier(.22,.8,.22,1)'})
+    reflows.set(node,anim)
+    anim.onfinish=()=>{if(reflows.get(node)===anim)reflows.delete(node)}
+  })
 }
+
 $('find').onclick=()=>{
   $('searchbox').hidden=!$('searchbox').hidden
   $('find').setAttribute('aria-expanded',!$('searchbox').hidden)
@@ -522,76 +548,153 @@ window.addEventListener('storage',e=>{
 })
 const stampOf=t=>t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Unavailable'
 const api='https://api.github.com/repos/hellomarcog/bot-feed/'
-async function report(){
+function report(){
   const panel=$('report')
   panel.replaceChildren()
-  el(panel,'small','',busy?'Checking sources…':'Browser check · '+stampOf(lastCheck))
-  if(notice)el(panel,'small','accent',notice)
-  const stale=el(panel,'p','','Checking GitHub…')
+  const summary=el(panel,'div','overview')
+  const result=el(summary,'strong','state','Checking gallery…')
+  const last=el(summary,'small','','Waiting for GitHub')
+  const stats=el(panel,'div','metrics')
+  function metric(label,value){
+    const box=el(stats,'div')
+    el(box,'strong','',String(value))
+    el(box,'span','',label)
+  }
+  metric('Posts',items.length)
+  metric('With images',items.filter(p=>p.urls.length&&!missing.has(p.key)).length)
+  metric('Saved here',items.filter(p=>saved.has(p.key)).length)
+  if(notice)el(panel,'small','warn',notice)
   async function json(path){
     const res=await fetch(api+path,{credentials:'omit',signal:AbortSignal.timeout(8500)})
     if(!res.ok)throw Error()
     return res.json()
   }
   json('actions/workflows/tumblr.yml/runs?per_page=10').then(({workflow_runs:runs})=>{
-    const done=runs.filter(r=>r.status==='completed')
+    const done=runs.filter(r=>r.status==='completed'&&['success','failure','timed_out'].includes(r.conclusion))
     const pass=done.find(r=>r.conclusion==='success')
-    stale.textContent='Last successful gallery check · '+stampOf(pass?.updated_at)+'. '+done.filter(r=>r.conclusion==='failure').length+' failures in '+done.length+' recent runs.'
-    if(!pass||Date.now()-Date.parse(pass.updated_at)>3*3600000)el(stale,'span','accent',' Check overdue.')
-  }).catch(()=>stale.textContent='GitHub checks unavailable here. See run history below.')
+    const late=!pass||Date.now()-Date.parse(pass.updated_at)>3*3600000
+    const failed=done[0]&&done[0].conclusion!=='success'
+    result.textContent=failed?'Last check failed':late?'Gallery check overdue':'Gallery check passed'
+    result.classList.add(failed?'bad':late?'warn':'ok')
+    last.textContent=(pass?'Last pass '+stampOf(pass.updated_at):'No recent pass')+' · '+done.filter(r=>r.conclusion!=='success').length+' failed of '+done.length
+  }).catch(()=>{
+    result.textContent='Check status unavailable'
+    last.textContent='See GitHub history for the latest run.'
+  })
   for(const [platform,title] of Object.entries(platforms)){
     const rows=items.filter(p=>p.platform===platform)
-    const part=el(panel,'section')
-    el(part,'h3','',title+' · '+rows.length)
-    el(part,'small','','Latest post · '+stampOf(Math.max(...rows.map(p=>p.time))))
-    const sync=el(part,'small','','Checking archive…')
+    const card=el(panel,'section','source-card '+platform)
+    const head=el(card,'h3')
+    icon(head,platform+'-mark','mark')
+    el(head,'span','',title)
+    el(head,'b','',rows.length+' posts')
+    function field(label,value){
+      const row=el(card,'div','data-row')
+      el(row,'span','',label)
+      return el(row,'span','',value)
+    }
+    field('Latest post',stampOf(Math.max(...rows.map(p=>p.time))))
+    const sync=field('Archive updated','Checking…')
     const file={x:'sal',tumblr:'tumblr',substack:'hamilton'}[platform]
     json('commits?path=data/'+file+'.json&per_page=1').then(history=>{
-      sync.textContent='Archive change · '+stampOf(history[0]?.commit?.committer?.date)
-    }).catch(()=>sync.textContent='Archive change time unavailable')
+      sync.textContent=stampOf(history[0]?.commit?.committer?.date)
+    }).catch(()=>sync.textContent='Unavailable')
     const broken=rows.filter(p=>missing.has(p.key)).length
     const waiting=rows.filter(p=>!p.urls.length&&(platform==='substack'||platform==='x'&&p.links.includes(p.url))).length
-    el(part,'small',broken?'accent':'',broken+' failed image loads here'+(waiting?' · '+waiting+' without previews':''))
+    if(broken)el(card,'small','bad',broken+' image loads failed here')
+    if(waiting)el(card,'small','warn',waiting+' posts without previews')
     if(platform==='tumblr'){
       const cache=new Set([...(feeds.get('remote')||[]),...(feeds.get('tumblr')||[])].map(p=>p.key))
       const delta=(feeds.get('live')||[]).filter(p=>!cache.has(p.key)).length
-      el(part,'small','',!feeds.has('live')||notice.includes('live Tumblr')?'RSS check unavailable':delta+' RSS posts awaiting archive')
-    }else{
-      const msg=el(part,'small','',platform==='x'?'Remiel · No sync report yet':'Instinct · Notes backlog unknown')
-      if(platform==='x')fetch(new URL('data/sal-status.json',siteRoot),{cache:'no-cache'}).then(r=>r.json()).then(state=>{
-        if(state.checked)msg.textContent='Remiel checked '+stampOf(state.checked*1000)+' · '+state.pendingPhotos+' pending photos'
+      const unknown=!feeds.has('live')||notice.includes('live Tumblr')
+      el(card,'small','state '+(unknown?'':delta?'warn':'ok'),unknown?'RSS check unavailable':delta?delta+' RSS posts awaiting archive':'Archive matches current RSS')
+    }else if(platform==='x'){
+      const msg=el(card,'small','state','Remiel hasn’t reported yet')
+      fetch(new URL('data/sal-status.json',siteRoot),{cache:'no-cache'}).then(r=>r.json()).then(state=>{
+        if(!state.checked)return
+        msg.textContent='Remiel · '+stampOf(state.checked*1000)+' · '+state.pendingPhotos+' pending photos'
+        msg.classList.add(state.pendingPhotos||Date.now()-state.checked*1000>43200000?'warn':'ok')
       }).catch(()=>{})
-    }
+    }else el(card,'small','state','Instinct · Pending Notes unknown')
   }
+  el(panel,'small','checked',busy?'Refreshing this browser…':'Browser checked '+stampOf(lastCheck))
   icon(link(panel,'https://github.com/hellomarcog/bot-feed/actions/workflows/tumblr.yml','go','View check history'),'open')
 }
+
 $('healthLink').onclick=()=>{report();$('health').showModal()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('image-cache.js',siteRoot)).catch(()=>{})
 
-// The demonstration is independent of the reader’s saved layout.
-function demonstrateLayout(){
-  const demo=$('layout-demo')
-  const images=[...demo.querySelectorAll('img')]
-  let timer,stopped=false
-  function toggle(){
-    const double=demo.classList.toggle('double')
-    demo.querySelector('use').setAttribute('href',double?'#one':'#two')
-    demo.setAttribute('aria-label',double?'Preview one column':'Preview two columns')
+// Only the selected slide loops. Changing slides never changes feed settings.
+const tour=$('tour'),slides=[...tour.children],dots=[...$('dots').children]
+let step=0,loop,paused=false
+function phase(slide,on){
+  slide.classList.toggle('demonstrating',on)
+  if(slide.id==='layout-demo'){
+    slide.classList.toggle('double',on)
+    slide.querySelector('use').setAttribute('href',on?'#one':'#two')
   }
-  function stop(){
-    clearTimeout(timer)
-    stopped=true
-    demo.classList.remove('pulse')
-  }
-  demo.onclick=()=>{stop();toggle()}
-  $('welcome').addEventListener('close',stop,{once:true})
-  for(const img of images)img.src=img.dataset.preview
-  if(reduce.matches)return
-  Promise.allSettled(images.map(img=>img.decode())).then(()=>{
-    if(stopped||!$('welcome').open||reduce.matches)return
-    demo.classList.add('pulse')
-    timer=setTimeout(()=>{if(!reduce.matches)toggle()},1250)
+}
+function runDemo(){
+  clearInterval(loop)
+  if(paused||reduce.matches||document.hidden||!$('welcome').open)return
+  const slide=slides[step]
+  loop=setInterval(()=>phase(slide,!slide.classList.contains('demonstrating')),2100)
+}
+function choose(i){
+  step=i
+  slides.forEach((slide,j)=>{
+    slide.tabIndex=j===i?0:-1
+    slide.setAttribute('aria-hidden',j!==i)
+    dots[j].setAttribute('aria-current',i===j?'step':'false')
+    phase(slide,false)
   })
+  $('counter').textContent=(i+1)+' / 3'
+  $('pause').hidden=reduce.matches
+  $('pause').setAttribute('aria-label',paused?'Play animation':'Pause animation')
+  $('pause').querySelector('use').setAttribute('href',paused?'#play':'#pause-mark')
+  runDemo()
+}
+function jump(i){
+  if(i<0||i>=slides.length)return
+  tour.scrollTo({left:tour.clientWidth*i,behavior:reduce.matches?'instant':'smooth'})
+}
+tour.addEventListener('scroll',()=>{
+  if(!tour.clientWidth)return
+  const i=Math.max(0,Math.min(2,Math.round(tour.scrollLeft/tour.clientWidth)))
+  if(i!==step)choose(i)
+},{passive:true})
+dots.forEach((dot,i)=>dot.onclick=()=>jump(i))
+slides.forEach(slide=>slide.onclick=()=>{
+  phase(slide,!slide.classList.contains('demonstrating'))
+  runDemo()
+})
+$('pause').onclick=()=>{
+  paused=!paused
+  $('pause').setAttribute('aria-label',paused?'Play animation':'Pause animation')
+  $('pause').querySelector('use').setAttribute('href',paused?'#play':'#pause-mark')
+  runDemo()
+}
+$('welcome').onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault()
+    const next=step+(e.key==='ArrowLeft'?-1:1)
+    if(dots[next]){dots[next].focus({preventScroll:true});jump(next)}
+  }
+}
+$('welcome').onclose=()=>clearInterval(loop)
+document.addEventListener('visibilitychange',runDemo)
+reduce.addEventListener('change',()=>{if($('welcome').open)choose(step)})
+function demonstrateLayout(){
+  for(const img of tour.querySelectorAll('[data-preview]'))if(!img.src)img.src=img.dataset.preview
+  paused=false
+  tour.scrollLeft=0
+  $('welcome').scrollTop=0
+  choose(0)
+}
+$('replay').onclick=()=>{
+  $('info').close()
+  $('welcome').showModal()
+  demonstrateLayout()
 }
 
 // A first-party flag scoped to this project. No identifier or tracking.
