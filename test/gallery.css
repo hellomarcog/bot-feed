@@ -11,15 +11,13 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;strok
 .mark{width:15px;height:15px;stroke:none;fill:currentColor}
 main{max-width:1460px;margin:auto;padding:0 var(--inset)}
 header{position:sticky;z-index:3;top:0;background:#111213;padding:calc(env(safe-area-inset-top) + 10px) 6px 9px}
-.top,nav,.detailbar,footer,#searchbox:not([hidden]),.byline{display:flex;align-items:center}
+.top,nav,.detailbar,footer,.drawer,.byline{display:flex;align-items:center}
 .top{margin-right:-8px}
 h1{margin-right:auto;font-size:28px;font-weight:750;letter-spacing:-.065em}
 nav{gap:20px;overflow:auto;scrollbar-width:none;margin:2px -6px 0;padding:0 6px}
 nav button{color:var(--soft);font-size:15px;letter-spacing:-.025em;font-weight:600;min-width:22px;position:relative}
 nav button[aria-pressed=true]{color:white}
-nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:3px;background:var(--accent);height:2.5px;width:100%;border-radius:4px}
 #pin[aria-pressed=true] svg,#saved[aria-pressed=true] svg{fill:var(--accent);stroke:var(--accent)}
-#searchbox{gap:14px;margin-top:6px;font-size:14px}
 input{width:100%;min-width:0;background:#242628;border:none;padding:10px 12px;font-size:16px;border-radius:11px}
 #status:not(:empty){font-size:14px;color:var(--soft);padding:18px 7px}
 #grid{position:relative;--cols:2;container-type:inline-size}
@@ -110,11 +108,10 @@ dialog::backdrop{background:transparent}
 .social svg{width:15px;height:15px}
 .interests a{font-size:14px;color:#dedee0;font-weight:500}
 .social a:hover{text-decoration:underline;text-underline-offset:3px}
-#welcome{max-width:380px;padding-bottom:21px}
+#welcome{max-width:380px;padding-bottom:6px}
 #welcome #intro{color:#f6f4f1;font-size:17px;margin:8px 0 11px}
-#welcome .apply{width:100%;margin-top:20px}
 @media(max-width:365px){.sheet{padding-inline:15px}.social{gap:0 12px}.interests a{font-size:13px}.info-head h2{font-size:19px}}
-.demo{display:block;width:100%;padding:0 9px 9px;border-radius:14px;background:#111213;text-align:left}
+.demo{display:block;justify-items:stretch;width:100%;padding:0 9px 9px;border-radius:14px;background:#111213;text-align:left}
 .demo-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:54px;padding-left:4px;color:#d7d7dc;font-size:14px;line-height:1.35}
 .demo-icon{position:relative;display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;color:#ff976e;background:#362821}
 .demo-icon:after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid currentColor;opacity:0}
@@ -132,17 +129,15 @@ dialog::backdrop{background:transparent}
 .double img:nth-child(3){top:calc(68% + 6px)}
 .double img:nth-child(4){top:calc(43% + 6px)}
 @media(prefers-reduced-motion:reduce){.pulse .demo-icon:after{animation:none}}
-#welcome-title:focus{outline:none}
+.info-head h2:focus{outline:none}
 
 .detailbar:focus{outline:none}
 #info h3 small{font-weight:400;margin:0;letter-spacing:0}
 #info p a{text-decoration:underline;text-underline-offset:3px}
 #info .social{gap:0 16px}
 #info .social a{font-size:14px}
-#hamilton-bio .social a{color:#f1efec}
 #hamilton-bio .social a:first-child .mark{color:var(--accent)}
 #hamilton-bio .social a:last-child .mark{color:#92c6ff}
-#replay{border-top:1px solid #38393c;width:100%;display:flex;justify-content:center;gap:9px;color:var(--accent);min-height:50px}
 #replay svg{width:17px}
 #health{width:min(438px,calc(100% - 24px));padding:12px 16px 18px}
 #health .info-head{padding:0 5px}
@@ -192,14 +187,32 @@ dialog::backdrop{background:transparent}
 .saved-tag{position:absolute;left:0;right:0;margin:auto;bottom:12%;display:flex;align-items:center;gap:8px;width:max-content;border-radius:24px;padding:10px 14px;background:#18191cf5;color:#f6f5f1;font-size:13px;transition:transform .45s var(--ease),opacity .24s;transform:translateY(16px);opacity:0}
 .saved-tag svg{color:var(--accent);width:16px;height:16px}
 #save-demo.demonstrating .saved-tag{opacity:1;transform:none}
-.tour-controls,#dots{display:flex;align-items:center;justify-content:space-between}
-.tour-controls{margin:3px 0}
-#counter{font-size:13px;font-variant-numeric:tabular-nums;color:#c3c3c6;width:40px}
-#pause svg{width:17px;color:#d9d9dc}
-#dots button{font-size:13px;position:relative;color:#bfc0c5}
-#dots button:before{position:absolute;content:"";height:25px;width:25px;border:1px solid #45464b;border-radius:50%}
-#dots button[aria-current=step]{color:var(--accent);font-weight:bold}
-#dots button[aria-current=step]:before{background:#ff865d1f;border-color:var(--accent)}
-#welcome .apply{margin-top:0}
 @media(max-height:600px){#welcome #intro{font-size:14px;margin:3px 0 8px}.demo-top{min-height:46px}#welcome{padding-block:6px 12px}}
 @media(prefers-reduced-motion:reduce){.demonstrating .demo-icon:after{animation:none}}
+
+nav{position:relative}
+#indicator{position:absolute;left:0;bottom:3px;height:2.5px;border-radius:4px;background:var(--accent);pointer-events:none;transition:transform .3s var(--ease),width .3s var(--ease)}
+#searchbox{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .29s var(--ease),opacity .2s ease,transform .29s var(--ease)}
+#searchbox[inert]{grid-template-rows:0fr;opacity:0;transform:translateY(-7px)}
+.drawer{min-height:0;overflow:hidden;gap:14px;font-size:14px}
+.drawer input{min-width:0;font-size:16px}
+.drawer button{margin-right:5px}
+@media(prefers-reduced-motion:no-preference){
+  .sheet[open]{animation:appear .26s var(--ease)}
+  .sheet[open]::backdrop{animation:dim .24s ease-out}
+}
+@keyframes appear{from{opacity:0;transform:scale(.965) translateY(5px)}}
+@keyframes dim{from{background:transparent}}
+#info .summary{margin-bottom:0}
+#replay{display:flex;gap:7px;color:var(--accent);font-size:15px;margin:2px 0 6px}
+#info .social a{color:var(--accent)}
+.demo-top{width:100%;justify-content:flex-end;gap:0}
+.demo-top .ghost{opacity:.28;width:38px;padding:0 9px}
+.caption{display:block;color:#ededee;font-size:15px;line-height:1.4;text-align:center;text-wrap:balance;padding:13px 3px 5px}
+.tour-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:3px}
+#dots{grid-column:2;display:flex}
+#dots button{min-width:34px}
+#dots button:before{content:"";width:7px;height:7px;border-radius:50%;background:#74747b;transition:transform .24s var(--ease),background .24s}
+#dots button[aria-current=step]:before{background:var(--accent);transform:scale(1.35)}
+#pause{justify-self:end}
+#pause svg{width:17px;color:#d9d9dc}

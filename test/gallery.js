@@ -99,10 +99,21 @@ function activeFilters(){
     el(bar,'button','','Clear').onclick=()=>form.reset()
   }
 }
+const nav=document.querySelector('nav')
+function alignIndicator(){
+  const selected=nav.querySelector('[aria-pressed=true]')
+  const line=$('indicator')
+  line.style.transform='translateX('+selected.offsetLeft+'px)'
+  line.style.width=selected.offsetWidth+'px'
+}
+const navSize=new ResizeObserver(alignIndicator)
+for(const node of [nav,...nav.querySelectorAll('[data-p]')])navSize.observe(node)
+alignIndicator()
 function clearView(){
   filters={};onlySaved=false;platform='all'
-  $('q').value='';$('searchbox').hidden=true;$('find').setAttribute('aria-expanded','false')
+  $('q').value='';$('searchbox').inert=true;$('find').setAttribute('aria-expanded','false')
   for(const tab of document.querySelectorAll('[data-p]'))tab.setAttribute('aria-pressed',tab.dataset.p==='all')
+  alignIndicator()
 }
 function showAbout(author){
   $('info').showModal()
@@ -368,6 +379,7 @@ function reset(){limit=48;window.scrollTo(0,0);render()}
 for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>{
   platform=b.dataset.p
   for(const tab of document.querySelectorAll('[data-p]'))tab.setAttribute('aria-pressed',tab===b)
+  alignIndicator()
   reset()
 }
 $('saved').onclick=()=>{onlySaved=!onlySaved;reset()}
@@ -412,10 +424,14 @@ $('layout').onclick=()=>{
 }
 
 $('find').onclick=()=>{
-  $('searchbox').hidden=!$('searchbox').hidden
-  $('find').setAttribute('aria-expanded',!$('searchbox').hidden)
-  if($('searchbox').hidden){$('q').value='';$('find').focus();reset()}
-  else $('q').focus()
+  const box=$('searchbox'),opening=box.inert
+  box.inert=!opening
+  $('find').setAttribute('aria-expanded',opening)
+  if(opening)$('q').focus({preventScroll:true})
+  else{
+    $('find').focus({preventScroll:true})
+    if($('q').value){$('q').value='';reset()}
+  }
 }
 $('cancel').onclick=()=>$('find').click()
 $('q').oninput=reset
@@ -626,12 +642,24 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('image-
 
 // Only the selected slide loops. Changing slides never changes feed settings.
 const tour=$('tour'),slides=[...tour.children],dots=[...$('dots').children]
+// Mirror the real toolbar so the highlighted control stays in context.
+const toolbar=[...document.querySelectorAll('.top button')]
+slides.forEach((slide,i)=>{
+  const row=slide.querySelector('.demo-top')
+  const active=row.querySelector('.demo-icon')
+  row.replaceChildren(...toolbar.map(button=>{
+    if(button.id===['layout','healthLink','saved'][i])return active
+    const ghost=button.querySelector('svg').cloneNode(true)
+    ghost.classList.add('ghost')
+    return ghost
+  }))
+})
 let step=0,loop,paused=false
 function phase(slide,on){
   slide.classList.toggle('demonstrating',on)
   if(slide.id==='layout-demo'){
     slide.classList.toggle('double',on)
-    slide.querySelector('use').setAttribute('href',on?'#one':'#two')
+    slide.querySelector('.demo-icon use').setAttribute('href',on?'#one':'#two')
   }
 }
 function runDemo(){
@@ -648,7 +676,6 @@ function choose(i){
     dots[j].setAttribute('aria-current',i===j?'step':'false')
     phase(slide,false)
   })
-  $('counter').textContent=(i+1)+' / 3'
   $('pause').hidden=reduce.matches
   $('pause').setAttribute('aria-label',paused?'Play animation':'Pause animation')
   $('pause').querySelector('use').setAttribute('href',paused?'#play':'#pause-mark')
