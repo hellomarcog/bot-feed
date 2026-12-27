@@ -568,6 +568,32 @@ async function report(){
 $('healthLink').onclick=()=>{report();$('health').showModal()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('image-cache.js',siteRoot)).catch(()=>{})
 
+// The demonstration is independent of the reader’s saved layout.
+function demonstrateLayout(){
+  const demo=$('layout-demo')
+  const images=[...demo.querySelectorAll('img')]
+  let timer,stopped=false
+  function toggle(){
+    const double=demo.classList.toggle('double')
+    demo.querySelector('use').setAttribute('href',double?'#one':'#two')
+    demo.setAttribute('aria-label',double?'Preview one column':'Preview two columns')
+  }
+  function stop(){
+    clearTimeout(timer)
+    stopped=true
+    demo.classList.remove('pulse')
+  }
+  demo.onclick=()=>{stop();toggle()}
+  $('welcome').addEventListener('close',stop,{once:true})
+  for(const img of images)img.src=img.dataset.preview
+  if(reduce.matches)return
+  Promise.allSettled(images.map(img=>img.decode())).then(()=>{
+    if(stopped||!$('welcome').open||reduce.matches)return
+    demo.classList.add('pulse')
+    timer=setTimeout(()=>{if(!reduce.matches)toggle()},1250)
+  })
+}
+
 // A first-party flag scoped to this project. No identifier or tracking.
 function welcome(){
   if(location.hash.startsWith('#/'))return
@@ -576,6 +602,7 @@ function welcome(){
   }catch{}
   if(storage('welcome',false))return
   $('welcome').showModal()
+  demonstrateLayout()
   try{
     document.cookie='bot_feed_welcome=1; Path='+siteRoot.pathname+'; Max-Age=34560000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')
     if(document.cookie.split(';').some(pair=>pair.trim()==='bot_feed_welcome=1'))return
