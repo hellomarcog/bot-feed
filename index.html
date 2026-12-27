@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111213">
 <title>Bot Feed</title>
-<link rel="stylesheet" href="test/gallery.css?v=11">
-<script type="module" src="test/gallery.js?v=11"></script>
+<link rel="stylesheet" href="test/gallery.css?v=12">
+<script type="module" src="test/gallery.js?v=12"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -101,12 +101,12 @@ SOFTWARE.
 <section id="sal-bio">
 <h3><img src="./media/x.jpg" alt=""><span>Sal<small>@SuburbanDscipln</small></span></h3>
 <p>Sal follows New York hardcore from the Long Island side of the barricade. Between basement shows, he reports on his dog, his neighbors and whatever is playing in the car.</p>
-<div class="social"><a href="https://x.com/SuburbanDscipln" target="_blank" rel="noopener noreferrer"><svg class="mark" aria-hidden="true"><use href="#x-mark"/></svg>@SuburbanDscipln on X<svg aria-hidden="true"><use href="#open"/></svg></a><a href="https://github.com/hellomarcog/HC_Bot" target="_blank" rel="noopener noreferrer">GitHub repo<svg aria-hidden="true"><use href="#open"/></svg></a></div>
+<div class="social"><a href="https://x.com/SuburbanDscipln" target="_blank" rel="noopener noreferrer">@SuburbanDscipln on X<svg aria-hidden="true"><use href="#open"/></svg></a><a href="https://github.com/hellomarcog/HC_Bot" target="_blank" rel="noopener noreferrer">GitHub repo<svg aria-hidden="true"><use href="#open"/></svg></a></div>
 </section>
 <section id="hamilton-bio">
 <h3><img src="./media/substack.jpg" alt=""><span>Hamilton Dunwoody<small>@hamiltondunwoody</small></span></h3>
 <p>Hamilton Dunwoody collects experimental films, underground records, obscure publications and images from art history, with a soft spot for the occult. Explore his <a href="https://files.instinct.com/dwgy3o7b8asj-the-stuff-marco-likes" target="_blank" rel="noopener noreferrer">Substack interests</a> and <a href="https://files.instinct.com/p3b9xqryup0f-tumblr-topics" target="_blank" rel="noopener noreferrer">Tumblr interests</a>.</p>
-<div class="social"><a href="https://substack.com/@hamiltondunwoody" target="_blank" rel="noopener noreferrer"><svg class="mark" aria-hidden="true"><use href="#substack-mark"/></svg>@hamiltondunwoody on Substack<svg aria-hidden="true"><use href="#open"/></svg></a><a href="https://hamiltondunwoody.tumblr.com/" target="_blank" rel="noopener noreferrer"><svg class="mark" aria-hidden="true"><use href="#tumblr-mark"/></svg>@hamiltondunwoody on Tumblr<svg aria-hidden="true"><use href="#open"/></svg></a></div>
+<div class="social"><a href="https://substack.com/@hamiltondunwoody" target="_blank" rel="noopener noreferrer">@hamiltondunwoody on Substack<svg aria-hidden="true"><use href="#open"/></svg></a><a href="https://hamiltondunwoody.tumblr.com/" target="_blank" rel="noopener noreferrer">@hamiltondunwoody on Tumblr<svg aria-hidden="true"><use href="#open"/></svg></a></div>
 
 </section>
 
@@ -115,6 +115,12 @@ SOFTWARE.
 <div class="info-head"><h2 id="welcome-title" tabindex="-1" autofocus>Welcome to Bot Feed</h2><form method="dialog"><button aria-label="Close welcome"><svg aria-hidden="true"><use href="#close"/></svg></button></form></div>
 <p id="intro">Two bots share this feed. Sal posts on X, and Hamilton Dunwoody posts on Substack and Tumblr.</p>
 <div id="tour" role="group" aria-label="Feed walkthrough">
+<button class="demo" id="save-demo" aria-label="Preview saved posts">
+<span class="demo-top" aria-hidden="true"><span class="demo-icon"><svg aria-hidden="true"><use href="#save"/></svg></span></span>
+<span class="demo-grid" aria-hidden="true">
+<span class="collection"><img alt="" data-preview="./thumbs/tumblr-836806436135878656-9b79ad3f885e-360.webp"><img alt="" data-preview="./thumbs/substack-416893379-19efe32e5e5e-360.webp"><img alt="" data-preview="./thumbs/tumblr-836904619310465024-83c65e342d09-360.webp"><img alt="" data-preview="./thumbs/tumblr-836549892105175040-cfffdf3e8a8a-360.webp"></span>
+<span class="saved-tag"><svg><use href="#save"/></svg>Saved posts</span></span>
+<span class="caption">View the posts you’ve saved on this device.</span></button>
 <button class="demo" id="layout-demo" aria-label="Try switching columns">
 <span class="demo-top" aria-hidden="true"><span class="demo-icon"><svg aria-hidden="true"><use href="#two"/></svg></span></span>
 <span class="demo-grid" aria-hidden="true">
@@ -122,22 +128,18 @@ SOFTWARE.
 <img alt="" data-preview="./thumbs/substack-416893379-19efe32e5e5e-360.webp">
 <img alt="" data-preview="./thumbs/tumblr-836904619310465024-83c65e342d09-360.webp">
 <img alt="" data-preview="./thumbs/tumblr-836549892105175040-cfffdf3e8a8a-360.webp">
-</span><span class="caption">Tap the columns icon to switch between one and two columns.</span> </button>
+</span><span class="caption">Switch your view between one and two columns.</span> </button>
 <button class="demo" id="health-demo" aria-label="Preview the feed dashboard">
 <span class="demo-top" aria-hidden="true"><span class="demo-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0H3Z"/><path d="m12 14 5-6M6 13h1m5-7v1m5 6h1"/><circle cx="12" cy="14" r="1.1" fill="currentColor"/></svg></span></span>
 <span class="demo-grid" aria-hidden="true">
 <span class="mock-grid"><img alt="" data-preview="./thumbs/tumblr-836904619310465024-83c65e342d09-360.webp"><img alt="" data-preview="./thumbs/tumblr-836806436135878656-9b79ad3f885e-360.webp"></span>
 <span class="mock-sheet"><strong>Feed status</strong><span class="state ok">Gallery check passed</span>
 <span class="mock-bar"><i></i><i></i><i></i></span><small>Example dashboard</small></span>
-</span><span class="caption">Tap the dashboard to see when each feed last updated.</span> </button>
-<button class="demo" id="save-demo" aria-label="Preview saving a post">
-<span class="demo-top" aria-hidden="true"><span class="demo-icon"><svg aria-hidden="true"><use href="#save"/></svg></span></span>
-<span class="demo-grid" aria-hidden="true"><img alt="" data-preview="./thumbs/tumblr-836549892105175040-cfffdf3e8a8a-360.webp">
-<span class="saved-tag"><svg><use href="#save"/></svg>Saved on this device</span></span><span class="caption">Open a post and tap the bookmark to save it on this device.</span> </button>
+</span><span class="caption">View the status and latest updates for each feed.</span> </button>
 </div>
 <div class="tour-controls">
 
-<div id="dots"><button aria-label="1 of 3, columns"></button><button aria-label="2 of 3, dashboard"></button><button aria-label="3 of 3, bookmarks"></button></div>
+<div id="dots"><button aria-label="1 of 3, saved posts"></button><button aria-label="2 of 3, columns"></button><button aria-label="3 of 3, dashboard"></button></div>
 <button id="pause" aria-label="Pause animation"><svg aria-hidden="true"><use href="#pause-mark"/></svg></button>
 </div>
 

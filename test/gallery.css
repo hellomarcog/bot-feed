@@ -136,8 +136,6 @@ dialog::backdrop{background:transparent}
 #info p a{text-decoration:underline;text-underline-offset:3px}
 #info .social{gap:0 16px}
 #info .social a{font-size:14px}
-#hamilton-bio .social a:first-child .mark{color:var(--accent)}
-#hamilton-bio .social a:last-child .mark{color:#92c6ff}
 #replay svg{width:17px}
 #health{width:min(438px,calc(100% - 24px));padding:12px 16px 18px}
 #health .info-head{padding:0 5px}
@@ -182,7 +180,6 @@ dialog::backdrop{background:transparent}
 .mock-bar i:last-child{flex:2;background:#ddd}
 .demonstrating .mock-sheet,.demonstrating .saved-tag{transform:none;opacity:1}
 .demonstrating .mock-grid{opacity:.32}
-#save-demo img{height:100%;object-position:50% 45%}
 #save-demo.demonstrating .demo-icon svg,.saved-tag svg{fill:currentColor}
 .saved-tag{position:absolute;left:0;right:0;margin:auto;bottom:12%;display:flex;align-items:center;gap:8px;width:max-content;border-radius:24px;padding:10px 14px;background:#18191cf5;color:#f6f5f1;font-size:13px;transition:transform .45s var(--ease),opacity .24s;transform:translateY(16px);opacity:0}
 .saved-tag svg{color:var(--accent);width:16px;height:16px}
@@ -194,9 +191,9 @@ nav{position:relative}
 #indicator{position:absolute;left:0;bottom:3px;height:2.5px;border-radius:4px;background:var(--accent);pointer-events:none;transition:transform .3s var(--ease),width .3s var(--ease)}
 #searchbox{display:grid;grid-template-rows:1fr;opacity:1;transition:grid-template-rows .29s var(--ease),opacity .2s ease,transform .29s var(--ease)}
 #searchbox[inert]{grid-template-rows:0fr;opacity:0;transform:translateY(-7px)}
-.drawer{min-height:0;overflow:hidden;gap:14px;font-size:14px}
-.drawer input{min-width:0;font-size:16px}
-.drawer button{margin-right:5px}
+.drawer{min-height:0;min-width:0;overflow:clip;padding-inline:5px;gap:14px;font-size:14px}
+.drawer input{appearance:none;-webkit-appearance:none;flex:1 1 0;width:0;min-width:0;font-size:16px;outline-offset:-2px}
+.drawer button{flex:none}
 @media(prefers-reduced-motion:no-preference){
   .sheet[open]{animation:appear .26s var(--ease)}
   .sheet[open]::backdrop{animation:dim .24s ease-out}
@@ -216,3 +213,17 @@ nav{position:relative}
 #dots button[aria-current=step]:before{background:var(--accent);transform:scale(1.35)}
 #pause{justify-self:end}
 #pause svg{width:17px;color:#d9d9dc}
+
+.sheet{transform:translateY(var(--pull,0px))}
+@media(prefers-reduced-motion:no-preference){
+  .sheet[open].leaving{animation:leave .19s ease-out both}
+  .sheet[open].leaving::backdrop{animation:undim .18s ease-out both}
+}
+@keyframes leave{to{opacity:0;transform:translateY(calc(var(--pull,0px) + 12px)) scale(.975)}}
+@keyframes undim{to{background:transparent}}
+.collection{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px}
+.collection img{min-width:0;min-height:0;width:100%;height:100%;object-fit:cover;border-radius:7px;transition:height .48s var(--ease),transform .48s var(--ease),opacity .24s}
+.collection img:first-child{transform-origin:top}
+.collection img:last-child{align-self:end}
+.demonstrating .collection img:nth-child(2),.demonstrating .collection img:nth-child(3){opacity:0;transform:scale(.8)}
+.demonstrating .collection img:is(:first-child,:last-child){height:calc(200% + 5px)}

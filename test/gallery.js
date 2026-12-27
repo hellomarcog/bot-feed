@@ -82,11 +82,10 @@ form.onsubmit=e=>{
   const data=Object.fromEntries(new FormData(form))
   if(data.from&&data.to&&data.from>data.to){form.elements.to.setCustomValidity('Choose an end date on or after the start date.');form.reportValidity();return}
   filters=data
-  $('filters').close()
-  reset()
+  dismiss($('filters'),reset)
 }
 form.oninput=()=>form.elements.to.setCustomValidity('')
-form.onreset=()=>{filters={};form.elements.to.setCustomValidity('');$('filters').close();reset()}
+form.onreset=()=>{filters={};form.elements.to.setCustomValidity('');dismiss($('filters'),reset)}
 function activeFilters(){
   const bar=$('active')
   const f=filters
@@ -121,10 +120,58 @@ function showAbout(author){
   if(author)$(author+'-bio').scrollIntoView({block:'nearest'})
 }
 $('about').onclick=()=>showAbout()
-for(const dialog of document.querySelectorAll('.sheet'))dialog.onclick=e=>{
-  if(e.target!==dialog)return
-  const r=dialog.getBoundingClientRect()
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+function dismiss(dialog,after){
+  if(dialog.classList.contains('leaving'))return
+  function finish(){
+    dialog.close()
+    dialog.classList.remove('leaving')
+    dialog.style.removeProperty('--pull')
+    after?.()
+  }
+  if(!dialog.open||reduce.matches)return finish()
+  dialog.classList.add('leaving')
+  const exit=dialog.getAnimations().find(a=>a.animationName==='leave')
+  if(exit)exit.finished.then(finish,finish)
+  else finish()
+}
+for(const dialog of document.querySelectorAll('.sheet')){
+  const close=e=>{e.preventDefault();dismiss(dialog)}
+  dialog.querySelector('form[method=dialog]').onsubmit=close
+  dialog.oncancel=close
+  dialog.onclick=e=>{
+    if(e.target!==dialog)return
+    const r=dialog.getBoundingClientRect()
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss(dialog)
+  }
+  // Lock direction once per gesture. A normal scroll reaching the top never dismisses.
+  let origin=null,pull=0
+  function release(cancel){
+    origin=null
+    if(!cancel&&pull>=82)dismiss(dialog)
+    else{
+      dialog.style.removeProperty('--pull')
+      if(pull)animate(dialog,[{transform:'translateY('+pull*.55+'px)'},{transform:'none'}],190)
+    }
+    pull=0
+  }
+  dialog.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1)return release(true)
+    if(dialog.scrollTop>0||e.target.closest('input,select,textarea')||dialog.classList.contains('leaving'))return
+    origin={x:e.touches[0].clientX,y:e.touches[0].clientY}
+  },{passive:true})
+  dialog.addEventListener('touchmove',e=>{
+    if(!origin)return
+    const dx=e.touches[0].clientX-origin.x,dy=e.touches[0].clientY-origin.y
+    if(!pull){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<7)return
+      if(dy<Math.abs(dx)*1.5||dialog.scrollTop>0){origin=null;return}
+    }
+    if(e.cancelable)e.preventDefault()
+    pull=Math.max(0,dy)
+    if(!reduce.matches)dialog.style.setProperty('--pull',pull*.55+'px')
+  },{passive:false})
+  dialog.addEventListener('touchend',()=>release(false),{passive:true})
+  dialog.addEventListener('touchcancel',()=>release(true),{passive:true})
 }
 const postURL=p=>new URL('#/'+p.key.replace(':','/'),siteRoot).href
 let timer
@@ -151,6 +198,8 @@ function route(){
   else openPost(i,true)
 }
 window.addEventListener('hashchange',route)
+// Back to a URL with a query string can fire popstate without hashchange.
+window.addEventListener('popstate',route)
 
 function prepare(p){
   const preview=art[p.key]||{}, card=preview.card||p.card||{}
@@ -519,9 +568,12 @@ async function closePost(){
   if(!detail.open||closing)return
   closing=true
   const returning=motion(true)
-  const fade=animate(detail,[{opacity:1},{opacity:0}],returning?255:170)
-  try{await (returning||fade)?.finished}catch{}
+  // Keep the background invisible until the native dialog leaves the top layer.
+  const fade=animate(detail,[{opacity:getComputedStyle(detail).opacity},{opacity:0}],returning?280:170)
+  fade?.effect.updateTiming({fill:'both'})
+  try{await fade?.finished}catch{}
   detail.close()
+  fade?.cancel()
   reader.replaceChildren()
   closing=false
   if(onlySaved||filters.unseen||pending&&scrollY===0)render()
@@ -597,7 +649,8 @@ function report(){
     result.textContent='Check status unavailable'
     last.textContent='See GitHub history for the latest run.'
   })
-  for(const [platform,title] of Object.entries(platforms)){
+  for(const platform of ['x','substack','tumblr']){
+    const title=platforms[platform]
     const rows=items.filter(p=>p.platform===platform)
     const card=el(panel,'section','source-card '+platform)
     const head=el(card,'h3')
@@ -648,7 +701,7 @@ slides.forEach((slide,i)=>{
   const row=slide.querySelector('.demo-top')
   const active=row.querySelector('.demo-icon')
   row.replaceChildren(...toolbar.map(button=>{
-    if(button.id===['layout','healthLink','saved'][i])return active
+    if(button.id===['saved','layout','healthLink'][i])return active
     const ghost=button.querySelector('svg').cloneNode(true)
     ghost.classList.add('ghost')
     return ghost
@@ -719,9 +772,10 @@ function demonstrateLayout(){
   choose(0)
 }
 $('replay').onclick=()=>{
-  $('info').close()
-  $('welcome').showModal()
-  demonstrateLayout()
+  dismiss($('info'),()=>{
+    $('welcome').showModal()
+    demonstrateLayout()
+  })
 }
 
 // A first-party flag scoped to this project. No identifier or tracking.
