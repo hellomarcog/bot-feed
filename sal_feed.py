@@ -100,9 +100,19 @@ def update(root, repo, posts, seen, push):
     if not push:
         git('push', '--dry-run', REMOTE, head+':refs/heads/main')
         return
+    # Count only already-public records waiting for an image. No log data leaves the host.
+    status='data/sal-status.json'
+    prior={}
+    if git('ls-tree','--name-only',head,'--',status):
+        prior=json.loads(git('show',head+':'+status))
+    epoch=int(time.time())
+    waiting=sum(1 for r in rows if not r.get('images') and r['url'] in r.get('links',[]))
+    if changes or assets or epoch-prior.get('checked',0)>=21600:
+        assets[status]=(json.dumps({'checked':epoch,'pendingPhotos':waiting})+'\n').encode()
     if changes or assets:
         git('read-tree', head)
-        assets[FILE] = (json.dumps(rows, ensure_ascii=False, indent=2)+'\n').encode()
+        if changes or any(k.startswith('media/') for k in assets):
+            assets[FILE] = (json.dumps(rows, ensure_ascii=False, indent=2)+'\n').encode()
         for path, data in assets.items():
             blob = git('hash-object', '-w', '--stdin', data=data)
             git('update-index', '--add', '--cacheinfo', '100644', blob, path)

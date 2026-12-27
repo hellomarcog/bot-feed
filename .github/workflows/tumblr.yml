@@ -3,7 +3,7 @@ on:
   schedule:
     - cron: '23 * * * *'
   push:
-    paths: ['data/hamilton.json']
+    paths: ['data/hamilton.json', 'data/sal.json', 'test/gallery.js', 'test/explore.mjs', 'check-images.py', '.github/workflows/tumblr.yml']
     branches: [main]
   workflow_dispatch:
 permissions:
@@ -15,15 +15,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Install thumbnail support
+        run: python -m pip install Pillow
       - name: Check Hamilton’s public RSS
         run: |
           set -eo pipefail
           curl --fail --silent --show-error --location --proto '=https' --max-time 40 --retry 2 --max-filesize 5000000 https://hamiltondunwoody.tumblr.com/rss | node cache-tumblr.mjs
-          git add data/tumblr.json
+          python preview-links.py
+          python media.py
+          git add data/tumblr.json data/link-images.json data/thumbs.json thumbs/
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh public Tumblr commentary"
+          git commit -m "Refresh public posts and previews"
           git pull --rebase origin main
           git push origin HEAD:main
 
@@ -40,6 +44,18 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - name: Back up public archive
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-archive-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            data/sal.json
+            data/hamilton.json
+            data/tumblr.json
+            data/note-links.json
+            data/link-images.json
+          retention-days: 14
       - name: Install browser driver
         run: python -m pip install playwright==1.51.0 Pillow
       - name: Verify public Bot Feed images and avatars
@@ -50,4 +66,3 @@ jobs:
             if python check-images.py; then exit 0; fi
           done
           exit 1
-

@@ -110,3 +110,13 @@ assert.equal(rssPost('<div class="sensitive-media">'+markup+'</div>').rssImages,
 assert.equal(rssPost('<img src="https://media.tumblr.com.bad.test/a.png">').rssImages,undefined)
 assert.equal(rssPost('<p>text only</p>').rssImages,undefined)
 console.log('Tumblr media checks passed')
+
+import {matches,colorize,day} from './test/explore.mjs'
+const trial=Array.from({length:60},(_,i)=>({key:'x:'+i,urls:[],text:'A hardcore show',links:[],card:{},images:[],author:'sal',day:'2026-12-22'}))
+colorize(trial)
+assert(trial.slice(1).every((p,i)=>p.tint!==trial[i].tint))
+assert(matches(trial[0],{topic:'Music',from:'2026-12-22',to:'2026-12-22',bot:'sal'},new Set()))
+for(const f of [{photos:true},{unseen:true},{topic:'Film'},{from:'2026-12-23'},{bot:'hamilton'}])
+  assert(!matches(trial[0],f,new Set(['x:0'])))
+assert(!matches({...trial[0],type:'reblog'},{original:true},new Set()))
+console.log('Gallery filters and colors passed')

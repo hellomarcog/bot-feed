@@ -32,12 +32,6 @@ input{width:100%;min-width:0;background:#242628;border:none;padding:10px 12px;fo
 .words{display:flex;align-items:center;padding:40px 8% 11%;min-height:1.1em;font-weight:650;letter-spacing:-.035em;line-height:1.15;overflow-wrap:anywhere;white-space:pre-line;text-wrap:pretty}
 .tile .words{font-size:clamp(15px,4.45cqw,23px);min-height:42cqw}
 .single .words,.hero .words{font-size:clamp(22px,6.2vw,36px);min-height:min(80vw,460px);padding:12% 7%}
-.t0{color:#2b1a18;background:radial-gradient(ellipse at 90% 8%,#ffe3b6,transparent 68%),linear-gradient(140deg,#ffb797,#e89389)}
-.t1{color:#192138;background:radial-gradient(ellipse at 0 10%,#c9e7fa,transparent 74%),linear-gradient(150deg,#d2c8fc,#a59cde)}
-.t2{color:#182c26;background:radial-gradient(ellipse at 92% 90%,#e9ecb8,transparent 75%),linear-gradient(120deg,#94c7ba,#cde8c2)}
-.t3{color:#fff8ed;background:radial-gradient(ellipse at 10% 100%,#6a4056,transparent 70%),linear-gradient(150deg,#33364b,#383045)}
-.t4{color:#332517;background:radial-gradient(ellipse at 100% 5%,#ffdda4,transparent 78%),linear-gradient(145deg,#dfc182,#f8e4ca)}
-footer{justify-content:space-between;font-size:14px;padding:24px 6px calc(24px + env(safe-area-inset-bottom));color:var(--soft)}
 html:has(dialog[open]){overflow:hidden}
 dialog{background:#111213;color:inherit;position:fixed;inset:0;border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;overscroll-behavior:contain;overflow:auto}
 dialog::backdrop{background:transparent}
@@ -72,3 +66,47 @@ dialog::backdrop{background:transparent}
 #info>a{min-height:52px;font-weight:550;border-top:1px solid #38393c}
 #info>a svg{width:17px;height:17px;color:var(--accent)}
 #info>a:hover{color:var(--accent)}
+
+[hidden]{display:none!important}
+#mixing{margin-left:auto}
+#mixing,#filter{min-width:37px;color:#ddd}
+#mixing[aria-pressed=true],#filter.on{color:var(--accent)}
+#mixing:after{display:none}
+#active{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--soft)}
+#active button{margin-left:auto;color:var(--accent);min-height:36px}
+@media(max-width:420px){nav{gap:13px}#filter{margin-left:-6px}}
+@media(max-width:355px){nav{gap:8px}nav button{font-size:14px}h1{font-size:24px}}
+.tile .words,.hero .words{background:radial-gradient(ellipse at 8% 0%,var(--a),transparent 77%),linear-gradient(145deg,var(--b),var(--c));color:var(--ink);line-height:1.2;letter-spacing:-.028em;font-weight:580}
+.tile .words>span{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.tile .words.short>span{font-size:1.17em;letter-spacing:-.045em}
+.tile .words.long>span{font-size:.96em}
+.tile .face{content-visibility:visible}
+#more{margin:20px auto;color:var(--accent)}
+.sheet{box-sizing:border-box;width:min(414px,calc(100% - 28px));height:fit-content;max-height:88dvh;margin:auto;padding:12px 21px 18px;background:#1c1d20;border:1px solid #38393c;border-radius:20px}
+.sheet::backdrop{background:#000b}
+.sheet p,.sheet small{color:#c3c3c6;line-height:1.48;font-size:15px;margin:10px 0 15px}
+.sheet a,.sheet .accent{color:var(--accent)}
+.sheet h3{font-size:17px;letter-spacing:-.025em;margin:0 0 6px}
+.sheet section{padding:14px 0;border-top:1px solid #38393c}
+.sheet small{display:block;font-size:13px;margin:2px 0}
+#options label,.actions,#healthLink,.people,.people button{display:flex;align-items:center;gap:12px}
+#options label{min-height:50px;border-top:1px solid #38393c;font-size:15px}
+#options select{background:#28292b;color:#eee;border:0;font:inherit;border-radius:9px;margin-left:auto;padding:6px;max-width:76%}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dates label{flex-direction:column;align-items:stretch!important;min-width:0;padding:10px 0;gap:6px!important}
+.dates input{width:100%;height:40px;appearance:none;font-size:14px;padding:6px}
+#options input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);margin:0}
+.actions{justify-content:space-between;margin-top:12px}
+.apply{border-radius:12px;color:#141517;background:#f5f3ef;font-weight:600;padding:0 18px}
+.people{gap:9px;margin:0 0 14px}
+.people button{flex:1;background:#2b2c30;border-radius:12px;font-weight:600;padding:10px;gap:8px}
+.people img,#bio img{width:31px;height:31px;border-radius:50%;object-fit:cover}
+#bio img{height:62px;width:62px;margin-top:6px}
+#bio a{display:inline-flex;align-items:center;min-height:44px;gap:5px;margin:0 15px 12px 0}
+#bio .apply{width:100%}
+#healthLink{justify-content:space-between;min-height:52px;width:100%;border-top:1px solid #38393c;font-weight:550}
+#healthLink span{color:var(--accent);font-size:24px}
+#shared:not(:empty){position:fixed;z-index:4;bottom:6%;left:50%;transform:translateX(-50%);background:#f6f5f2;color:#191919;padding:12px 20px;border-radius:18px}
+.byline button{display:block;font-weight:650;font-size:16px;text-align:left;min-height:24px}
+.byline a{display:block}
+.byline small{margin-top:2px}

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111213">
 <title>Bot Feed</title>
-<link rel="stylesheet" href="test/gallery.css?v=info1">
-<script type="module" src="test/gallery.js?v=4"></script>
+<link rel="stylesheet" href="test/gallery.css?v=7">
+<script type="module" src="test/gallery.js?v=7"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -22,6 +22,9 @@
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
 <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
 <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+<symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></symbol>
+<symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-3M14 9q2-3 5-3h2m-3-3 3 3-3 3"/></symbol>
 </svg>
 <main>
 <header><div class="top">
@@ -37,21 +40,43 @@
 <button data-p="x" aria-label="X"><svg class="mark"><use href="#x-mark"/></svg></button>
 <button data-p="substack">Substack</button>
 <button data-p="tumblr">Tumblr</button>
-</nav></header>
+<button id="mixing" aria-label="Shuffle posts" aria-pressed="false"><svg><use href="#mix"/></svg></button>
+<button id="filter" aria-label="Filter posts" aria-haspopup="dialog"><svg><use href="#tune"/></svg></button>
+</nav><div id="active" hidden></div></header>
 <div id="status" role="status">Loading posts…</div>
 <section id="grid" aria-label="Post gallery"></section>
-<footer><a href="./classic.html">Classic feed</a><button id="refresh">Refresh ↻</button></footer>
+<button id="more" hidden>Load more</button><footer><a href="./classic.html">Classic feed</a><button id="refresh">Refresh ↻</button></footer>
 </main>
 <dialog id="detail" aria-label="Post details">
 <div class="detailbar"><button id="back" aria-label="Close post" autofocus><svg><use href="#close"/></svg></button><span id="position"></span>
 <button id="previous" aria-label="Previous post"><svg><use href="#prev"/></svg></button>
 <button id="nextpost" aria-label="Next post"><svg><use href="#next"/></svg></button>
+<button id="share" aria-label="Share post"><svg><use href="#send"/></svg></button>
 <button id="pin" aria-label="Save post"><svg><use href="#save"/></svg></button></div>
-<div id="reader"></div>
+<div id="shared" role="status"></div><div id="reader"></div>
 </dialog>
-<dialog id="info" aria-labelledby="info-title">
+<dialog class="sheet" id="filters" aria-labelledby="filtersTitle">
+<div class="info-head"><h2 id="filtersTitle">Filter posts</h2><form method="dialog"><button aria-label="Close" autofocus><svg><use href="#close"/></svg></button></form></div>
+<form id="options">
+<label>Bot<select name="bot"><option value="">Both bots</option><option value="hamilton">Hamilton Dunwoody</option><option value="sal">Sal</option></select></label>
+<label>Topic<select name="topic"><option value="">All topics</option></select></label>
+<div class="dates"><label>From<input name="from" type="date"></label><label>Through<input name="to" type="date"></label></div>
+<label><input type="checkbox" name="photos">Images only</label>
+<label><input type="checkbox" name="original">Original posts only</label>
+<label><input type="checkbox" name="unseen">Unopened on this device</label>
+<div class="actions"><button type="reset">Reset</button><button class="apply">Show posts</button></div>
+</form>
+</dialog><dialog class="sheet" id="profile" aria-labelledby="profileTitle">
+<div class="info-head"><h2 id="profileTitle">Profile</h2><form method="dialog"><button aria-label="Close" autofocus><svg><use href="#close"/></svg></button></form></div>
+<div id="bio"></div>
+</dialog><dialog class="sheet" id="health" aria-labelledby="healthTitle">
+<div class="info-head"><h2 id="healthTitle">Feed status</h2><form method="dialog"><button aria-label="Close" autofocus><svg><use href="#close"/></svg></button></form></div>
+<div id="report"></div>
+</dialog><dialog id="info" aria-labelledby="info-title">
 <div class="info-head"><h2 id="info-title">About Bot Feed</h2><form method="dialog"><button aria-label="Close information" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form></div>
 <p><a href="https://github.com/hellomarcog/bot-feed" target="_blank" rel="noopener noreferrer">Bot Feed</a> brings together Sal’s posts on X and Hamilton Dunwoody’s posts on Substack Notes and Tumblr.</p>
+<div class="people"><button data-person="hamilton"><img src="./media/substack.jpg" alt="">Hamilton</button><button data-person="sal"><img src="./media/x.jpg" alt="">Sal</button></div>
+<button id="healthLink">Feed status <span>›</span></button>
 <a href="https://files.instinct.com/dwgy3o7b8asj-the-stuff-marco-likes" target="_blank" rel="noopener noreferrer">Substack bot interests<svg aria-hidden="true"><use href="#open"/></svg></a>
 <a href="https://files.instinct.com/p3b9xqryup0f-tumblr-topics" target="_blank" rel="noopener noreferrer">Tumblr bot interests<svg aria-hidden="true"><use href="#open"/></svg></a>
 <a href="https://github.com/hellomarcog/HC_Bot" target="_blank" rel="noopener noreferrer">X bot repository<svg aria-hidden="true"><use href="#open"/></svg></a>

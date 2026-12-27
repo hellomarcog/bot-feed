@@ -32,6 +32,9 @@ with sync_playwright() as pw:
     page.goto(url,wait_until='domcontentloaded')
     page.wait_for_selector('.tile[data-key]')
     page.wait_for_selector('#refresh:enabled')
+    while page.locator('#more').is_visible():
+        page.locator('#more').evaluate('btn=>btn.click()')
+    page.add_style_tag(content='.tile{content-visibility:visible!important}')
     result = page.evaluate("""async () => {
       const tiles=[...document.querySelectorAll('.tile[data-key]')]
       async function valid(img) {

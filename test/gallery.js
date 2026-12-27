@@ -1,3 +1,4 @@
+import {matches,topics,colorize,hash,palette} from './explore.mjs'
 import {read,select,names,platforms,safe,publicImages} from '../feed.mjs'
 import {combine,fromNotes} from '../sources.mjs'
 import {pull,sources} from '../updates.mjs'
@@ -60,8 +61,103 @@ const aspects={
   "836806436135878656.jpeg": 0.81633,
   "836708926639718400.jpeg": 0.77022
 }
+const missing=new Set()
+let thumbs={}
+const tileSizes=()=>single?'(max-width:640px) 95vw,610px':'(max-width:649px) 48vw,(max-width:979px) 32vw,(max-width:1299px) 24vw,280px'
 const siteRoot=new URL('../',import.meta.url)
 const localMedia=path=>typeof path==='string'&&/^\.\/media\/[a-zA-Z0-9_-]+\.(jpg|jpeg|gif|png|webp)$/.test(path)?new URL(path,siteRoot).href:null
+const opened=new Set(storage('opened',[]))
+let filters={},mix=0,limit=48
+const form=$('options')
+for(const name of Object.keys(topics))form.elements.topic.add(new Option(name,name))
+$('filter').onclick=()=>{
+  for(const input of form.elements){
+    if(input.type==='checkbox')input.checked=!!filters[input.name]
+    else if(input.name)input.value=filters[input.name]||''
+  }
+  $('filters').showModal()
+}
+form.onsubmit=e=>{
+  e.preventDefault()
+  const data=Object.fromEntries(new FormData(form))
+  if(data.from&&data.to&&data.from>data.to){form.elements.to.setCustomValidity('Choose an end date on or after the start date.');form.reportValidity();return}
+  filters=data
+  $('filters').close()
+  reset()
+}
+form.oninput=()=>form.elements.to.setCustomValidity('')
+form.onreset=()=>{filters={};mix=0;form.elements.to.setCustomValidity('');$('filters').close();reset()}
+$('mixing').onclick=()=>{mix=mix?0:Date.now();reset()}
+function activeFilters(){
+  const bar=$('active')
+  const f=filters
+  const labels=[names[f.bot],f.topic,f.photos&&'Images',f.unseen&&'Unopened',f.original&&'Originals',f.from&&'From '+f.from,f.to&&'Through '+f.to,mix?'Shuffle':''].filter(Boolean)
+  bar.replaceChildren()
+  bar.hidden=!labels.length
+  $('mixing').setAttribute('aria-pressed',!!mix)
+  $('mixing').setAttribute('aria-label',mix?'Return to newest first':'Shuffle posts')
+  $('filter').classList.toggle('on',labels.length>Number(!!mix))
+  if(labels.length){
+    el(bar,'span','',labels.join(' · ')+' · '+shown.length)
+    el(bar,'button','','Clear').onclick=()=>form.reset()
+  }
+}
+function clearView(){
+  filters={};mix=0;onlySaved=false;platform='all'
+  $('q').value='';$('searchbox').hidden=true;$('find').setAttribute('aria-expanded','false')
+  for(const tab of document.querySelectorAll('[data-p]'))tab.setAttribute('aria-pressed',tab.dataset.p==='all')
+}
+const people={
+  sal:{photo:'x.jpg',bio:'Sal follows New York hardcore from the Long Island side of the barricade. Between basement shows, he reports on his dog, his neighbors and whatever is playing in the car.',links:[['X','https://x.com/SuburbanDscipln']]},
+  hamilton:{photo:'substack.jpg',bio:'Hamilton Dunwoody collects experimental films, underground records, obscure publications and images from art history, with a soft spot for the occult.',links:[['Substack','https://substack.com/@hamiltondunwoody'],['Tumblr','https://hamiltondunwoody.tumblr.com/']]}
+}
+function profile(key){
+  const info=people[key],box=$('bio')
+  box.replaceChildren()
+  $('profileTitle').textContent=names[key]
+  const img=el(box,'img');img.src=new URL('media/'+info.photo,siteRoot);img.alt=''
+  el(box,'p','',info.bio)
+  for(const [name,url] of info.links)icon(link(box,url,'',name),'open')
+  el(box,'button','apply','Browse '+names[key]+'’s posts').onclick=()=>{
+    $('profile').close();$('info').close()
+    function browse(){clearView();filters={bot:key};reset()}
+    if(detail.open){detail.addEventListener('close',browse,{once:true});back()}
+    else browse()
+  }
+  $('profile').showModal()
+}
+for(const btn of document.querySelectorAll('[data-person]'))btn.onclick=()=>profile(btn.dataset.person)
+for(const dialog of document.querySelectorAll('.sheet'))dialog.onclick=e=>{
+  if(e.target!==dialog)return
+  const r=dialog.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+}
+const postURL=p=>new URL('#/'+p.key.replace(':','/'),siteRoot).href
+let timer
+$('share').onclick=async()=>{
+  const p=shown[current],url=postURL(p)
+  if(navigator.share){
+    try{await navigator.share({title:names[p.author]+' · Bot Feed',url});return}
+    catch(err){if(err.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(url);$('shared').textContent='Link copied';clearTimeout(timer);timer=setTimeout(()=>$('shared').textContent='',2000)}
+  catch{prompt('Copy this link',url)}
+}
+function route(){
+  const m=location.hash.match(/^#\/(x|substack|tumblr)\/(\d+)$/)
+  if(!m){if(detail.open)closePost();return}
+  const key=m[1]+':'+m[2]
+  if(!items.some(p=>p.key===key)){
+    if(!busy)$('status').textContent='Post unavailable. Browse the archive below.'
+    return
+  }
+  if(!shown.some(p=>p.key===key)){clearView();render()}
+  const i=shown.findIndex(p=>p.key===key)
+  if(detail.open){if(i!==current)present(i)}
+  else openPost(i,true)
+}
+window.addEventListener('hashchange',route)
+
 function prepare(p){
   const preview=art[p.key]||{}, card=preview.card||p.card||{}
   const curated=publicImages(preview.images)
@@ -72,7 +168,7 @@ function prepare(p){
     for(const img of images)urls.push(localMedia(img.url)||safe(img.url))
     urls.push(localMedia(card.thumbnail)||safe(card.thumbnail))
   }
-  const tint=Number(p.key.slice(-4))%5
+  const tint=0
   return {...p,card,images,urls:[...new Set(urls.filter(Boolean))],tint,
     source:safe(preview.source),label:platforms[p.platform]+' · '+names[p.author]}
 }
@@ -80,7 +176,7 @@ function update(){
   let local=[]
   try{local=fromNotes(storage('notes:v1',[]))}catch{}
   const rows=combine(...['note-links','tumblr','remote','live','sal','hamilton'].map(name=>feeds.get(name)||[]),local)
-  const next=JSON.stringify([rows,art])
+  const next=JSON.stringify([rows,art,thumbs])
   if(signature!==next){
     signature=next
     items=rows.map(prepare)
@@ -102,7 +198,7 @@ async function refresh(){
   if(busy)return
   busy=true
   $('refresh').disabled=true
-  failed.clear()
+  failed.clear();missing.clear()
   const errors=[]
   async function load(name){
     try{
@@ -117,8 +213,9 @@ async function refresh(){
       else feeds.set(name,read(name==='tumblr'?'hamilton':name,data))
     }catch{errors.push(name)}
   }
-  await Promise.all(['sal','hamilton','tumblr','note-links','link-images'].map(load))
-  update()
+  await Promise.all([...['sal','hamilton','tumblr','note-links','link-images'].map(load),
+    fetch(new URL('data/thumbs.json',siteRoot),{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(v=>thumbs=v).catch(()=>{})])
+  update();route()
   await Promise.all(Object.entries(sources).map(async ([key,url])=>{
     let rows
     if(key==='live'){
@@ -134,14 +231,19 @@ async function refresh(){
   notice=errors.length?'Showing available posts. Could not refresh '+errors.join(', ')+'.':''
   busy=false
   $('refresh').disabled=false
-  status()
+  status();route();if($('health').open)report()
 }
 function face(parent,p,large=false){
   const box=el(parent,'span','face')
   function words(){
-    box.classList.add('words','t'+p.tint)
-    box.textContent=p.text||p.card.title||p.label
-    if(!large)schedule()
+    const text=p.text||p.card.title||p.label
+    box.classList.add('words',text.length<105?'short':text.length>210?'long':'medium')
+    const tint=p.tint
+    palette[tint].split(' ').forEach((v,i)=>box.style.setProperty('--'+'abc'[i],'#'+v))
+    box.style.setProperty('--ink',tint<12?'#1a1b20':'#faf6ed')
+    el(box,'span','',text)
+    if(!large&&p.urls.length){missing.add(p.key);if(filters.photos)parent.hidden=true}
+    if(!large){parent.style.contentVisibility='visible';schedule()}
   }
   const urls=p.urls.filter(url=>!failed.has(url))
   if(!urls.length)words()
@@ -150,6 +252,12 @@ function face(parent,p,large=false){
     img.alt=p.images[0]?.alt||p.card.title||p.text.slice(0,120)
     img.referrerPolicy='no-referrer'
     img.decoding='async'
+    if(!large&&grid.childElementCount>6)img.loading='lazy'
+    const thumb=thumbs[p.key]
+    if(!large&&thumb&&thumb.source===urls[0].replace(siteRoot.href,'./')&&/^thumbs\/[a-z]+-\d+-[a-f0-9]+$/.test(thumb.base)){
+      img.srcset=[360,720].map(w=>new URL(thumb.base+'-'+w+'.webp',siteRoot).href+' '+w+'w').join(', ')
+      img.sizes=tileSizes()
+    }
     img.style.aspectRatio=ratios.get(p.key)||aspects[urls[0].split('/').pop()]||'1'
     img.onload=()=>{
       if(!img.naturalWidth)return img.onerror()
@@ -169,9 +277,11 @@ function face(parent,p,large=false){
         }catch{}
       }
       img.style.aspectRatio=ratio
+      if(!large)parent.style.contentVisibility='visible'
       if(ratios.get(p.key)!==ratio){ratios.set(p.key,ratio);schedule()}
     }
     img.onerror=()=>{
+      if(img.srcset){img.removeAttribute('srcset');img.removeAttribute('sizes');img.src=img.src;return}
       failed.add(img.getAttribute('src'))
       if(urls.length)img.src=urls.shift()
       else{img.remove();words()}
@@ -191,11 +301,18 @@ function layout(){
   const css=getComputedStyle(grid),count=Number(css.getPropertyValue('--cols')),gap=parseFloat(css.getPropertyValue('--gap'))
   const width=(grid.clientWidth-gap*(count-1))/count
   const heights=Array(count).fill(0)
-  const nodes=Array.from(grid.children)
-  for(const node of nodes)node.style.width=width+'px'
+  const nodes=Array.from(grid.children).filter(n=>!n.hidden)
+  for(const node of nodes){
+    if(node.style.width!==width+'px'){
+      node.style.width=width+'px'
+      node.style.contentVisibility='visible'
+    }
+  }
   const sizes=nodes.map(node=>node.offsetHeight)
   nodes.forEach((node,i)=>{
     const col=heights.indexOf(Math.min(...heights))
+    node.style.containIntrinsicSize='auto '+sizes[i]+'px'
+    node.style.contentVisibility='auto'
     node.style.left=col*(width+gap)+'px'
     node.style.top=heights[col]+'px'
     heights[col]+=sizes[i]+gap
@@ -238,22 +355,36 @@ new ResizeObserver(queueShade).observe($('status'))
 function render(){
   pending=false
   shown=select(items,platform,$('q').value,onlySaved?saved:null,false)
+    .filter(p=>matches(p,filters,opened)&&(!filters.photos||!missing.has(p.key)))
+  if(mix)shown.sort((a,b)=>hash(mix+a.key)-hash(mix+b.key))
+  colorize(shown)
+  activeFilters()
   grid.classList.toggle('single',single)
   $('layout').querySelector('use').setAttribute('href',single?'#two':'#one')
   $('layout').setAttribute('aria-label',single?'Switch to grid':'Switch to one column')
   $('saved').setAttribute('aria-pressed',onlySaved)
   grid.replaceChildren()
-  shown.forEach((p,i)=>{
+  appendTiles()
+  status()
+}
+function appendTiles(){
+  const start=grid.childElementCount
+  shown.slice(start,limit).forEach((p,offset)=>{
+    const i=start+offset
     const tile=el(grid,'button','tile')
     tile.dataset.key=p.key
     tile.setAttribute('aria-label',p.label+' · '+p.text)
     face(tile,p)
     tile.onclick=()=>openPost(i)
   })
+  $('more').hidden=grid.childElementCount>=shown.length
   layout()
-  status()
 }
-function reset(){window.scrollTo(0,0);render()}
+$('more').onclick=()=>{limit+=48;appendTiles()}
+new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting&&!$('more').hidden&&!detail.open)$('more').click()
+},{rootMargin:'600px'}).observe($('more'))
+function reset(){limit=48;window.scrollTo(0,0);render()}
 for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>{
   platform=b.dataset.p
   for(const tab of document.querySelectorAll('[data-p]'))tab.setAttribute('aria-pressed',tab===b)
@@ -265,6 +396,7 @@ $('layout').onclick=()=>{
   const top=anchor?.getBoundingClientRect().top
   single=!single
   persist('gallery-single',single)
+  for(const img of grid.querySelectorAll('img[srcset]'))img.sizes=tileSizes()
   grid.classList.toggle('single',single)
   layout()
   $('layout').querySelector('use').setAttribute('href',single?'#two':'#one')
@@ -300,6 +432,7 @@ $('pin').onclick=()=>{
 }
 function present(index){
   current=index
+  opened.add(shown[index].key);persist("opened",[...opened])
   const p=shown[index]
   reader.replaceChildren()
   detail.scrollTop=0
@@ -313,11 +446,14 @@ function present(index){
   hero.setAttribute('aria-label',destination===p.url?'Open original post on '+platforms[p.platform]:'Visit '+new URL(destination).hostname)
   face(hero,p,true)
   const copy=el(reader,'div','copy')
-  const by=link(copy,p.url,'byline')
-  const portrait=el(by,'img')
+  const by=el(copy,'div','byline')
+  const avatar=link(by,p.url,'')
+  avatar.setAttribute('aria-label','Open on '+platforms[p.platform])
+  const portrait=el(avatar,'img')
   portrait.alt=''
   portrait.src=siteRoot.href+'media/'+({x:'x.jpg',substack:'substack.jpg',tumblr:'tumblr.png'})[p.platform]
-  const author=el(by,'strong','',names[p.author])
+  const author=el(by,'div')
+  el(author,'button','',names[p.author]).onclick=()=>profile(p.author)
   const date=new Date(p.day?p.day+'T12:00:00':p.time)
   const stamp=date.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+
     (p.day?'':' · '+date.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))
@@ -330,6 +466,7 @@ function present(index){
 }
 function motion(reverse){
   const tile=grid.children[current]
+  if(!tile||tile.dataset.key!==shown[current].key)return
   const hero=reader.querySelector('.hero')
   const from=tile.getBoundingClientRect(),to=hero.getBoundingClientRect()
   if(from.bottom<0||from.top>innerHeight||to.bottom<60||!to.height)return
@@ -339,11 +476,11 @@ function motion(reverse){
   ]
   return animate(hero,reverse?frames.reverse():frames,reverse?280:420)
 }
-function openPost(i){
+function openPost(i,direct=false){
   if(detail.open||closing)return
   present(i)
   detail.showModal()
-  history.pushState({gallery:true},'',location.href)
+  if(!direct)history.pushState({gallery:true},'',postURL(shown[i]))
   motion(false)
   animate(detail,[{opacity:0},{opacity:1}],180)
   animate(reader.querySelector('.copy'),[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],300,115)
@@ -351,6 +488,7 @@ function openPost(i){
 function move(delta){
   if(closing||!detail.open||!shown[current+delta])return
   present(current+delta)
+  history.replaceState(history.state,'',postURL(shown[current]))
   animate(reader,[{opacity:.2,transform:'translateX('+delta*54+'px)'},{opacity:1,transform:'none'}],300)
 }
 async function closePost(){
@@ -362,14 +500,13 @@ async function closePost(){
   detail.close()
   reader.replaceChildren()
   closing=false
-  if(onlySaved||pending&&scrollY===0)render()
+  if(onlySaved||filters.unseen||pending&&scrollY===0)render()
 }
 function back(){
   if(closing)return
   if(history.state?.gallery)history.back()
-  else closePost()
+  else {history.replaceState(null,'',location.pathname+location.search);closePost()}
 }
-window.addEventListener('popstate',closePost)
 detail.oncancel=e=>{e.preventDefault();back()}
 $('back').onclick=back
 $('previous').onclick=()=>move(-1)
@@ -401,4 +538,52 @@ window.addEventListener('storage',e=>{
     else if(onlySaved)render()
   }
 })
+const stampOf=t=>t?new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'Unavailable'
+const api='https://api.github.com/repos/hellomarcog/bot-feed/'
+async function report(){
+  const panel=$('report')
+  panel.replaceChildren()
+  el(panel,'small','',busy?'Checking sources…':'Browser check · '+stampOf(lastCheck))
+  if(notice)el(panel,'small','accent',notice)
+  const stale=el(panel,'p','','Checking GitHub…')
+  async function json(path){
+    const res=await fetch(api+path,{credentials:'omit',signal:AbortSignal.timeout(8500)})
+    if(!res.ok)throw Error()
+    return res.json()
+  }
+  json('actions/workflows/tumblr.yml/runs?per_page=10').then(({workflow_runs:runs})=>{
+    const done=runs.filter(r=>r.status==='completed')
+    const pass=done.find(r=>r.conclusion==='success')
+    stale.textContent='Last successful gallery check · '+stampOf(pass?.updated_at)+'. '+done.filter(r=>r.conclusion==='failure').length+' failures in '+done.length+' recent runs.'
+    if(!pass||Date.now()-Date.parse(pass.updated_at)>3*3600000)el(stale,'span','accent',' Check overdue.')
+  }).catch(()=>stale.textContent='GitHub checks unavailable here. See run history below.')
+  for(const [platform,title] of Object.entries(platforms)){
+    const rows=items.filter(p=>p.platform===platform)
+    const part=el(panel,'section')
+    el(part,'h3','',title+' · '+rows.length)
+    el(part,'small','','Latest post · '+stampOf(Math.max(...rows.map(p=>p.time))))
+    const sync=el(part,'small','','Checking archive…')
+    const file={x:'sal',tumblr:'tumblr',substack:'hamilton'}[platform]
+    json('commits?path=data/'+file+'.json&per_page=1').then(history=>{
+      sync.textContent='Archive change · '+stampOf(history[0]?.commit?.committer?.date)
+    }).catch(()=>sync.textContent='Archive change time unavailable')
+    const broken=rows.filter(p=>missing.has(p.key)).length
+    const waiting=rows.filter(p=>!p.urls.length&&(platform==='substack'||platform==='x'&&p.links.includes(p.url))).length
+    el(part,'small',broken?'accent':'',broken+' failed image loads here'+(waiting?' · '+waiting+' without previews':''))
+    if(platform==='tumblr'){
+      const cache=new Set([...(feeds.get('remote')||[]),...(feeds.get('tumblr')||[])].map(p=>p.key))
+      const delta=(feeds.get('live')||[]).filter(p=>!cache.has(p.key)).length
+      el(part,'small','',!feeds.has('live')||notice.includes('live Tumblr')?'RSS check unavailable':delta+' RSS posts awaiting archive')
+    }else{
+      const msg=el(part,'small','',platform==='x'?'Remiel · No sync report yet':'Instinct · Notes backlog unknown')
+      if(platform==='x')fetch(new URL('data/sal-status.json',siteRoot),{cache:'no-cache'}).then(r=>r.json()).then(state=>{
+        if(state.checked)msg.textContent='Remiel checked '+stampOf(state.checked*1000)+' · '+state.pendingPhotos+' pending photos'
+      }).catch(()=>{})
+    }
+  }
+  icon(link(panel,'https://github.com/hellomarcog/bot-feed/actions/workflows/tumblr.yml','go','View check history'),'open')
+}
+$('healthLink').onclick=()=>{report();$('health').showModal()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('image-cache.js',siteRoot)).catch(()=>{})
+
 refresh()

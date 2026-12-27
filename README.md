@@ -64,3 +64,12 @@ After each successful dashboard run, the sync reads the HC log and adds confirme
 Check `journalctl --user -u hc-bot-dashboard.service -n 30` locally for results. A feed error does not restart the X bot. X edits and deletions require manual review. Preserve data/bot-feed-sync/seen.json to prevent reimport after feed removals. A Git removal leaves history. To disable only the feed hook, remove the managed 90-bot-feed.conf in the user hc-bot-dashboard.service.d directory and run `systemctl --user daemon-reload`.
 
 Run `python3 -m unittest test_sal_feed` for local Git integration tests.
+
+## Gallery and publishing
+The homepage uses #/platform/id links. Opened items, bookmarks and column preference are per browser. Topics are inferred from the public text, links and credits. The status panel reports GitHub file changes separately from browser checks. A successful gallery check does not prove every X post or Note reached the feed.
+
+For each confirmed Note, send the public permalink, text, timestamp, destination links and cleared image objects with credit and alt text. Use card.thumbnail for a cleared small preview. If a linked article or album has clearance for preview use, the publisher may set preview_approved to true for the first link. preview-links.py reads only eligible public metadata from explicitly supported hosts. Leave that flag absent for uncertain rights, gated pages and masked content. Never send unpublished material or retry the social post to fix a feed write.
+
+On Remiel, rerun the installer from this version for sync status. The host reports a timestamp and pending photo count on changes and after six hours of successful checks. It sends no private logs. A missing or stale timestamp means status is unknown. Run python -m unittest test_sal_feed and node test.mjs before updating.
+
+The existing Tumblr workflow also prepares WebP variants for local photos and archives the five public data files as a 14-day Actions artifact. To recover, download a good public-archive artifact, compare its JSON by platform and ID with main, exclude intentional removals and merge only missing confirmed entries. Restore approved local assets from the corresponding Git revision. Rebuild derivatives with python media.py. External image hosts remain independent. The worker caches only same-origin image requests and limits its cache to 160 entries.

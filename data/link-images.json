@@ -254,5 +254,25 @@
       "description": "10 track album",
       "thumbnail": "./media/brutal.jpg"
     }
+  },
+  "substack:422638217": {
+    "source": "https://www.tcj.com/pink-rabbits-and-chainsaws-the-crazy-worlds-of-massimo-mattioli/",
+    "images": [
+      {
+        "url": "https://the-comics-journal.sfo3.digitaloceanspaces.com/wp-content/uploads/2019/09/Picture1-650x325.png",
+        "alt": "Detail from a Pinky comic",
+        "credit": "Massimo Mattioli · Pinky, via The Comics Journal"
+      }
+    ]
+  },
+  "substack:423410437": {
+    "source": "https://svartrecords.com/en/product/gess-suffer-damage-+-live-lp-+-cd/1652623",
+    "images": [
+      {
+        "url": "https://svartrecords.com/pictures/2005617feb0ddf55f.jpg",
+        "alt": "Gess, Suffer Damage + Live",
+        "credit": "Gess · Svart Records"
+      }
+    ]
   }
 }
