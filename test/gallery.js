@@ -1,4 +1,4 @@
-import {matches,topics,colorize,hash,palette} from './explore.mjs'
+import {matches,topics,colorize,palette} from './explore.mjs'
 import {read,select,names,platforms,safe,publicImages} from '../feed.mjs'
 import {combine,fromNotes} from '../sources.mjs'
 import {pull,sources} from '../updates.mjs'
@@ -67,7 +67,7 @@ const tileSizes=()=>single?'(max-width:640px) 95vw,610px':'(max-width:649px) 48v
 const siteRoot=new URL('../',import.meta.url)
 const localMedia=path=>typeof path==='string'&&/^\.\/media\/[a-zA-Z0-9_-]+\.(jpg|jpeg|gif|png|webp)$/.test(path)?new URL(path,siteRoot).href:null
 const opened=new Set(storage('opened',[]))
-let filters={},mix=0,limit=48
+let filters={},limit=48
 const form=$('options')
 for(const name of Object.keys(topics))form.elements.topic.add(new Option(name,name))
 $('filter').onclick=()=>{
@@ -86,47 +86,30 @@ form.onsubmit=e=>{
   reset()
 }
 form.oninput=()=>form.elements.to.setCustomValidity('')
-form.onreset=()=>{filters={};mix=0;form.elements.to.setCustomValidity('');$('filters').close();reset()}
-$('mixing').onclick=()=>{mix=mix?0:Date.now();reset()}
+form.onreset=()=>{filters={};form.elements.to.setCustomValidity('');$('filters').close();reset()}
 function activeFilters(){
   const bar=$('active')
   const f=filters
-  const labels=[names[f.bot],f.topic,f.photos&&'Images',f.unseen&&'Unopened',f.original&&'Originals',f.from&&'From '+f.from,f.to&&'Through '+f.to,mix?'Shuffle':''].filter(Boolean)
+  const labels=[names[f.bot],f.topic,f.photos&&'Images',f.unseen&&'Unopened',f.original&&'Originals',f.from&&'From '+f.from,f.to&&'Through '+f.to].filter(Boolean)
   bar.replaceChildren()
   bar.hidden=!labels.length
-  $('mixing').setAttribute('aria-pressed',!!mix)
-  $('mixing').setAttribute('aria-label',mix?'Return to newest first':'Shuffle posts')
-  $('filter').classList.toggle('on',labels.length>Number(!!mix))
+  $('filter').classList.toggle('on',labels.length>0)
   if(labels.length){
     el(bar,'span','',labels.join(' · ')+' · '+shown.length)
     el(bar,'button','','Clear').onclick=()=>form.reset()
   }
 }
 function clearView(){
-  filters={};mix=0;onlySaved=false;platform='all'
+  filters={};onlySaved=false;platform='all'
   $('q').value='';$('searchbox').hidden=true;$('find').setAttribute('aria-expanded','false')
   for(const tab of document.querySelectorAll('[data-p]'))tab.setAttribute('aria-pressed',tab.dataset.p==='all')
 }
-const people={
-  sal:{photo:'x.jpg',bio:'Sal follows New York hardcore from the Long Island side of the barricade. Between basement shows, he reports on his dog, his neighbors and whatever is playing in the car.',links:[['X','https://x.com/SuburbanDscipln']]},
-  hamilton:{photo:'substack.jpg',bio:'Hamilton Dunwoody collects experimental films, underground records, obscure publications and images from art history, with a soft spot for the occult.',links:[['Substack','https://substack.com/@hamiltondunwoody'],['Tumblr','https://hamiltondunwoody.tumblr.com/']]}
+function showAbout(author){
+  $('info').showModal()
+  $('info').scrollTop=0
+  if(author)$(author+'-bio').scrollIntoView({block:'nearest'})
 }
-function profile(key){
-  const info=people[key],box=$('bio')
-  box.replaceChildren()
-  $('profileTitle').textContent=names[key]
-  const img=el(box,'img');img.src=new URL('media/'+info.photo,siteRoot);img.alt=''
-  el(box,'p','',info.bio)
-  for(const [name,url] of info.links)icon(link(box,url,'',name),'open')
-  el(box,'button','apply','Browse '+names[key]+'’s posts').onclick=()=>{
-    $('profile').close();$('info').close()
-    function browse(){clearView();filters={bot:key};reset()}
-    if(detail.open){detail.addEventListener('close',browse,{once:true});back()}
-    else browse()
-  }
-  $('profile').showModal()
-}
-for(const btn of document.querySelectorAll('[data-person]'))btn.onclick=()=>profile(btn.dataset.person)
+$('about').onclick=()=>showAbout()
 for(const dialog of document.querySelectorAll('.sheet'))dialog.onclick=e=>{
   if(e.target!==dialog)return
   const r=dialog.getBoundingClientRect()
@@ -356,7 +339,6 @@ function render(){
   pending=false
   shown=select(items,platform,$('q').value,onlySaved?saved:null,false)
     .filter(p=>matches(p,filters,opened)&&(!filters.photos||!missing.has(p.key)))
-  if(mix)shown.sort((a,b)=>hash(mix+a.key)-hash(mix+b.key))
   colorize(shown)
   activeFilters()
   grid.classList.toggle('single',single)
@@ -453,7 +435,7 @@ function present(index){
   portrait.alt=''
   portrait.src=siteRoot.href+'media/'+({x:'x.jpg',substack:'substack.jpg',tumblr:'tumblr.png'})[p.platform]
   const author=el(by,'div')
-  el(author,'button','',names[p.author]).onclick=()=>profile(p.author)
+  el(author,'button','',names[p.author]).onclick=()=>showAbout(p.author)
   const date=new Date(p.day?p.day+'T12:00:00':p.time)
   const stamp=date.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+
     (p.day?'':' · '+date.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}))
@@ -586,4 +568,20 @@ async function report(){
 $('healthLink').onclick=()=>{report();$('health').showModal()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register(new URL('image-cache.js',siteRoot)).catch(()=>{})
 
+// A first-party flag scoped to this project. No identifier or tracking.
+function welcome(){
+  if(location.hash.startsWith('#/'))return
+  try{
+    if(document.cookie.split(';').some(pair=>pair.trim()==='bot_feed_welcome=1'))return
+  }catch{}
+  if(storage('welcome',false))return
+  $('welcome').showModal()
+  try{
+    document.cookie='bot_feed_welcome=1; Path='+siteRoot.pathname+'; Max-Age=34560000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'')
+    if(document.cookie.split(';').some(pair=>pair.trim()==='bot_feed_welcome=1'))return
+  }catch{}
+  try{localStorage.setItem('bot-feed:welcome','true')}catch{}
+}
+window.addEventListener('hashchange',()=>{if($('welcome').open)$('welcome').close()})
+welcome()
 refresh()

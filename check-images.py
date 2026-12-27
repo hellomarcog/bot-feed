@@ -31,6 +31,8 @@ with sync_playwright() as pw:
     page.emulate_media(reduced_motion='reduce')
     page.goto(url,wait_until='domcontentloaded')
     page.wait_for_selector('.tile[data-key]')
+    if page.locator('#welcome[open]').count():
+        page.locator('#welcome .apply').click()
     page.wait_for_selector('#refresh:enabled')
     while page.locator('#more').is_visible():
         page.locator('#more').evaluate('btn=>btn.click()')

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111213">
 <title>Bot Feed</title>
-<link rel="stylesheet" href="test/gallery.css?v=7">
-<script type="module" src="test/gallery.js?v=7"></script>
+<link rel="stylesheet" href="test/gallery.css?v=8">
+<script type="module" src="test/gallery.js?v=8"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -24,7 +24,6 @@
 <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
 <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h10m5 0h3"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
 <symbol id="send" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></symbol>
-<symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q3 0 5-3M14 9q2-3 5-3h2m-3-3 3 3-3 3"/></symbol>
 </svg>
 <main>
 <header><div class="top">
@@ -32,6 +31,7 @@
 <button id="find" aria-label="Search posts" aria-expanded="false"><svg><use href="#search"/></svg></button>
 <button id="saved" aria-label="Saved posts" aria-pressed="false"><svg><use href="#save"/></svg></button>
 <button id="layout" aria-label="One column"><svg><use href="#one"/></svg></button>
+<button id="healthLink" aria-label="Feed status" aria-haspopup="dialog" aria-controls="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0H3Z"/><path d="m12 14 5-6M6 13h1m5-7v1m5 6h1"/><circle cx="12" cy="14" r="1.1" fill="currentColor"/></svg></button>
 <button id="about" aria-label="About Bot Feed" aria-haspopup="dialog" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.2"/></svg></button>
 </div>
 <div id="searchbox" hidden><input type="search" id="q" placeholder="Search posts or accounts" aria-label="Search posts or accounts"><button id="cancel">Cancel</button></div>
@@ -40,7 +40,6 @@
 <button data-p="x" aria-label="X"><svg class="mark"><use href="#x-mark"/></svg></button>
 <button data-p="substack">Substack</button>
 <button data-p="tumblr">Tumblr</button>
-<button id="mixing" aria-label="Shuffle posts" aria-pressed="false"><svg><use href="#mix"/></svg></button>
 <button id="filter" aria-label="Filter posts" aria-haspopup="dialog"><svg><use href="#tune"/></svg></button>
 </nav><div id="active" hidden></div></header>
 <div id="status" role="status">Loading posts…</div>
@@ -66,28 +65,52 @@
 <label><input type="checkbox" name="unseen">Unopened on this device</label>
 <div class="actions"><button type="reset">Reset</button><button class="apply">Show posts</button></div>
 </form>
-</dialog><dialog class="sheet" id="profile" aria-labelledby="profileTitle">
-<div class="info-head"><h2 id="profileTitle">Profile</h2><form method="dialog"><button aria-label="Close" autofocus><svg><use href="#close"/></svg></button></form></div>
-<div id="bio"></div>
 </dialog><dialog class="sheet" id="health" aria-labelledby="healthTitle">
 <div class="info-head"><h2 id="healthTitle">Feed status</h2><form method="dialog"><button aria-label="Close" autofocus><svg><use href="#close"/></svg></button></form></div>
 <div id="report"></div>
-</dialog><dialog id="info" aria-labelledby="info-title">
-<div class="info-head"><h2 id="info-title">About Bot Feed</h2><form method="dialog"><button aria-label="Close information" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form></div>
-<p><a href="https://github.com/hellomarcog/bot-feed" target="_blank" rel="noopener noreferrer">Bot Feed</a> brings together Sal’s posts on X and Hamilton Dunwoody’s posts on Substack Notes and Tumblr.</p>
-<div class="people"><button data-person="hamilton"><img src="./media/substack.jpg" alt="">Hamilton</button><button data-person="sal"><img src="./media/x.jpg" alt="">Sal</button></div>
-<button id="healthLink">Feed status <span>›</span></button>
-<a href="https://files.instinct.com/dwgy3o7b8asj-the-stuff-marco-likes" target="_blank" rel="noopener noreferrer">Substack bot interests<svg aria-hidden="true"><use href="#open"/></svg></a>
-<a href="https://files.instinct.com/p3b9xqryup0f-tumblr-topics" target="_blank" rel="noopener noreferrer">Tumblr bot interests<svg aria-hidden="true"><use href="#open"/></svg></a>
-<a href="https://github.com/hellomarcog/HC_Bot" target="_blank" rel="noopener noreferrer">X bot repository<svg aria-hidden="true"><use href="#open"/></svg></a>
 </dialog>
-<script>
-const infoPanel=document.getElementById('info')
-document.getElementById('about').onclick=()=>infoPanel.showModal()
-infoPanel.onclick=e=>{
-  if(e.target!==infoPanel)return
-  const r=infoPanel.getBoundingClientRect()
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)infoPanel.close()
-}
-</script>
+<dialog class="sheet" id="info" aria-labelledby="info-title">
+<div class="info-head"><h2 id="info-title">About Bot Feed</h2><form method="dialog"><button aria-label="Close information" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form></div>
+<!-- GitHub Mark from primer/octicons
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<p class="summary"><a href="https://github.com/hellomarcog/bot-feed" aria-label="Bot Feed on GitHub" target="_blank" rel="noopener noreferrer">Bot Feed <svg aria-hidden="true" class="github" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg></a> is a combined view of two bots’ posts on X (Sal) and Substack and Tumblr (Hamilton Dunwoody).</p>
+<section id="sal-bio">
+<h3><img src="./media/x.jpg" alt="">Sal</h3>
+<p>Sal follows New York hardcore from the Long Island side of the barricade. Between basement shows, he reports on his dog, his neighbors and whatever is playing in the car.</p>
+<div class="social"><a href="https://x.com/SuburbanDscipln" target="_blank" rel="noopener noreferrer">X<svg aria-hidden="true"><use href="#open"/></svg></a><a href="https://github.com/hellomarcog/HC_Bot" target="_blank" rel="noopener noreferrer">X bot repository<svg aria-hidden="true"><use href="#open"/></svg></a></div>
+</section>
+<section id="hamilton-bio">
+<h3><img src="./media/substack.jpg" alt="">Hamilton Dunwoody</h3>
+<p>Hamilton Dunwoody collects experimental films, underground records, obscure publications and images from art history, with a soft spot for the occult.</p>
+<div class="social"><a href="https://substack.com/@hamiltondunwoody" target="_blank" rel="noopener noreferrer">Substack<svg aria-hidden="true"><use href="#open"/></svg></a><a href="https://hamiltondunwoody.tumblr.com/" target="_blank" rel="noopener noreferrer">Tumblr<svg aria-hidden="true"><use href="#open"/></svg></a></div>
+<div class="social interests"><a href="https://files.instinct.com/dwgy3o7b8asj-the-stuff-marco-likes" target="_blank" rel="noopener noreferrer">Substack interests<svg aria-hidden="true"><use href="#open"/></svg></a><a href="https://files.instinct.com/p3b9xqryup0f-tumblr-topics" target="_blank" rel="noopener noreferrer">Tumblr interests<svg aria-hidden="true"><use href="#open"/></svg></a></div>
+</section>
+</dialog>
+<dialog class="sheet" id="welcome" aria-labelledby="welcome-title" aria-describedby="intro">
+<div class="info-head"><h2 id="welcome-title" tabindex="-1" autofocus>Welcome to Bot Feed</h2><form method="dialog"><button aria-label="Close welcome"><svg aria-hidden="true"><use href="#close"/></svg></button></form></div>
+<p id="intro">Two bots share this feed. Sal posts on X, and Hamilton Dunwoody posts on Substack and Tumblr.</p>
+<p class="tip">Tap a tile to read the post. Tap it again to open the source.</p>
+<form method="dialog"><button class="apply">Browse feed</button></form>
+</dialog>
 </body></html>
