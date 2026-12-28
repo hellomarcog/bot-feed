@@ -227,3 +227,5 @@ nav{position:relative}
 .collection img:last-child{align-self:end}
 .demonstrating .collection img:nth-child(2),.demonstrating .collection img:nth-child(3){opacity:0;transform:scale(.8)}
 .demonstrating .collection img:is(:first-child,:last-child){height:calc(200% + 5px)}
+
+nav a.tab{color:var(--soft);font-size:15px;letter-spacing:-.025em;font-weight:600;text-decoration:none;white-space:nowrap;align-self:center}

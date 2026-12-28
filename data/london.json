@@ -1,0 +1,331 @@
+{
+ "title": "DC to London, summer 2027",
+ "updated": "2026-12-28",
+ "trip": "3 travelers, about 14 nights (flexible), May to August 2027, economy. Washington Dulles to London Heathrow, nonstop preferred.",
+ "steal": [
+  {
+   "label": "Steal",
+   "rule": "Under $900 per ticket, nonstop. Lowest seen on Google Flights so far: $913."
+  },
+  {
+   "label": "Good",
+   "rule": "$900 to $999. Already showing on some early May and August dates."
+  },
+  {
+   "label": "Fair",
+   "rule": "$1,000 to $1,200. Where most of late May to July sits today."
+  },
+  {
+   "label": "Why",
+   "rule": "Google Flights puts the usual range for similar trips at $1,300 to $1,700 (checked for June 12 to 26). Over the past 60 days the June 12 to 26 fare moved between about $1,140 and $1,320."
+  }
+ ],
+ "party": [
+  {
+   "dates": "Aug 10 to 24",
+   "basic": "$2,603",
+   "bag": "$3,323",
+   "note": "Virgin Atlantic or Delta basic. British Airways basic $2,687."
+  },
+  {
+   "dates": "Jun 15 to 29",
+   "basic": "$3,467",
+   "bag": "$4,187",
+   "note": "Virgin Atlantic or Delta basic. With bags: American, Delta or Virgin."
+  }
+ ],
+ "bags": "Cheapest fares include a carry-on but no checked bag. Adding a bag costs about $85 each way on British Airways (third-party figure) and $100 each way on Virgin Atlantic (airline fee page). Fares that include one checked bag cost about $240 more per person round trip, so adding bags to the basic fare is usually cheaper. Basic fares also limit seat choice and changes.",
+ "windows": [
+  {
+   "out": "2027-05-01",
+   "back": "2027-05-15",
+   "price": 1012,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-04",
+   "back": "2027-05-16",
+   "price": 963,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-04",
+   "back": "2027-05-18",
+   "price": 913,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-04",
+   "back": "2027-05-20",
+   "price": 913,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-05",
+   "back": "2027-05-19",
+   "price": 913,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-08",
+   "back": "2027-05-22",
+   "price": 1061,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-11",
+   "back": "2027-05-25",
+   "price": 953,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-15",
+   "back": "2027-05-29",
+   "price": 1039,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-18",
+   "back": "2027-06-01",
+   "price": 977,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-22",
+   "back": "2027-06-05",
+   "price": 1151,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-25",
+   "back": "2027-06-08",
+   "price": 1081,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-05-29",
+   "back": "2027-06-12",
+   "price": 1151,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-06-01",
+   "back": "2027-06-15",
+   "price": 1081,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-06-05",
+   "back": "2027-06-19",
+   "price": 1153,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-06-08",
+   "back": "2027-06-22",
+   "price": 1081,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-06-12",
+   "back": "2027-06-26",
+   "price": 1153,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-06-15",
+   "back": "2027-06-29",
+   "price": 1081,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-06-19",
+   "back": "2027-07-03",
+   "price": 1153,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-06-22",
+   "back": "2027-07-06",
+   "price": 1083,
+   "airline": "United"
+  },
+  {
+   "out": "2027-06-26",
+   "back": "2027-07-10",
+   "price": 1212,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-06-29",
+   "back": "2027-07-13",
+   "price": 1083,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-03",
+   "back": "2027-07-17",
+   "price": 1103,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-06",
+   "back": "2027-07-20",
+   "price": 1043,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-10",
+   "back": "2027-07-24",
+   "price": 1103,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-13",
+   "back": "2027-07-27",
+   "price": 1003,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-17",
+   "back": "2027-07-31",
+   "price": 1050,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-20",
+   "back": "2027-08-03",
+   "price": 1003,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-24",
+   "back": "2027-08-07",
+   "price": 1050,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-27",
+   "back": "2027-08-10",
+   "price": 937,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-07-31",
+   "back": "2027-08-14",
+   "price": 987,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-08-03",
+   "back": "2027-08-17",
+   "price": 939,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-08-07",
+   "back": "2027-08-21",
+   "price": 1012,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-08-10",
+   "back": "2027-08-24",
+   "price": 913,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-08-11",
+   "back": "2027-08-25",
+   "price": 913,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-08-14",
+   "back": "2027-08-28",
+   "price": 1013,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-08-17",
+   "back": "2027-08-29",
+   "price": 963,
+   "airline": "British Airways"
+  },
+  {
+   "out": "2027-08-17",
+   "back": "2027-08-31",
+   "price": 913,
+   "airline": "British Airways"
+  }
+ ],
+ "history": [
+  {
+   "date": "2026-12-28",
+   "lowest": 913,
+   "party_basic_aug10": 2603
+  }
+ ],
+ "alternatives": [
+  {
+   "label": "Baltimore (BWI) nonstop",
+   "detail": "Same prices as Dulles on the four dates checked ($913 to $1,083). No reason to switch."
+  },
+  {
+   "label": "One stop from Dulles",
+   "detail": "Icelandair: $679 (May 4 to 18), $876 (Jul 13 to 27), $710 (Aug 10 to 24 and Aug 17 to 31). Saves about $130 to $230 per ticket. Connection times and bags not yet checked."
+  }
+ ],
+ "booking": "Google Flights says the lowest fares for similar trips are usually found up to 5 months before takeoff, and (for the June dates) that now until Jan 13 is typically a cheap time to book.",
+ "hotel_note": "One room, Aug 11 to 25 (14 nights), total in USD, seen Dec 28. Room only, no breakfast. Prices move and are not held. Many London hotel listings don't mention air conditioning; confirm before booking.",
+ "hotels": [
+  {
+   "name": "Crowne Plaza Kings Cross",
+   "area": "King's Cross",
+   "rating": "4 star, guests 8.2/10",
+   "room": "2 double beds",
+   "price": "$3,872 non-refundable, $4,272 free cancel to Aug 3",
+   "extra": "Air conditioning listed. Direct Tube line to Heathrow from King's Cross."
+  },
+  {
+   "name": "DoubleTree by Hilton Angel Kings Cross",
+   "area": "Islington",
+   "rating": "4 star, guests 8.1/10",
+   "room": "Queen plus single bed",
+   "price": "$3,334 non-refundable, $3,871 free cancel to Aug 5",
+   "extra": "Cheapest two-bed option found."
+  },
+  {
+   "name": "Staycity Aparthotel Greenwich High Road",
+   "area": "Greenwich",
+   "rating": "3 star, guests 8.8/10",
+   "room": "Studio with kitchen, double plus sofa bed",
+   "price": "$3,796 non-refundable, $4,218 free cancel to Aug 10",
+   "extra": "Quietest area here, longer ride into central London."
+  },
+  {
+   "name": "The Rosebery by Supercity",
+   "area": "Clerkenwell / Islington",
+   "rating": "4 star, guests 9.0/10",
+   "room": "Studio suite with kitchen, king plus sofa bed",
+   "price": "$4,409 non-refundable, $4,843 free cancel to Aug 7",
+   "extra": ""
+  },
+  {
+   "name": "Astor Court Hotel",
+   "area": "Marylebone",
+   "rating": "3 star, guests 8.7/10",
+   "room": "Triple, king plus sofa bed",
+   "price": "$4,717 with free cancel to Aug 4",
+   "extra": "Calm central area near Regent's Park."
+  },
+  {
+   "name": "Citadines South Kensington (stretch)",
+   "area": "South Kensington",
+   "rating": "4 star, guests 8.4/10",
+   "room": "Studio with kitchen, double plus sofa bed",
+   "price": "$6,322 non-refundable, $6,448 free cancel to Aug 9",
+   "extra": "Walk to the big free museums."
+  }
+ ]
+}
