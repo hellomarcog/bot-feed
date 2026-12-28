@@ -291,3 +291,46 @@ nav{overflow:visible;gap:6px}
 .ag-notes{font-size:14px;color:#adb2b6;border-top:1px solid var(--edge);padding-top:20px;margin-top:34px}
 .ag-top{margin:22px auto;width:100%}
 @media(max-width:360px){.ag-jump{grid-template-columns:repeat(3,1fr)}.ag-stats{font-size:12px}.ag-budget{padding:12px}}
+
+/* Six header actions, including the theme control mirrored in the welcome tour. */
+@media(max-width:419px){
+  .top h1{font-size:clamp(20px,6.1vw,25px)}
+  .top button{min-width:clamp(32px,11vw,44px)}
+}
+@media(max-width:360px){
+  .demo-top{gap:2px;padding-left:0}
+  .demo-top .ghost{width:30px;padding:0 5px}
+}
+.moon-icon,[data-theme=light] .sun-icon{display:none}
+[data-theme=light] .moon-icon{display:inline}
+
+/* Keep photos, post artwork and platform badges in their original colors. */
+:root[data-theme=light]{
+  color-scheme:light;
+  --canvas:#f8f7f3;--text:#1c2024;--soft:#585d63;--accent:#ae3c17;
+  --panel:#fff;--field:#ebece9;--line:#d5d8d6;--secondary:#434a50;
+  background:var(--canvas);color:var(--text)
+}
+[data-theme=light] :is(header,dialog,.hero .face,.demo){background:var(--canvas)}
+[data-theme=light] .detailbar{background:#f8f7f3f7}
+[data-theme=light] :is(nav button[aria-pressed=true],#filter:not(.on),#info .summary,#welcome #intro,.data-row){color:var(--text)}
+[data-theme=light] .trip-break{background:#b1b5b5}
+[data-theme=light] :is(input,#options select,.metrics,.demo-grid){background:var(--field);color:var(--text)}
+[data-theme=light] :is(.sheet,.mock-sheet,#report section,#london .card){background:var(--panel);color:var(--text);border-color:var(--line)}
+[data-theme=light] :is(.credit,.out,.sheet p,.sheet small,.interests a,.demo-top,.caption,#pause svg,.metrics span,#report h3 b,.data-row span:first-child){color:var(--secondary)}
+[data-theme=light] :is(.metrics>*,.sheet section,#options label,#info section,#london td,#london th){border-color:var(--line)}
+[data-theme=light] :is(.apply,#shared:not(:empty),.saved-tag){background:var(--text);color:white}
+[data-theme=light] .demo-icon{background:#ffe1d3;color:var(--accent)}
+[data-theme=light] .sheet .ok,[data-theme=light] #london tr.low td{color:#116442}
+[data-theme=light] .sheet .warn{color:#8a4c0a}
+[data-theme=light] .sheet .bad{color:#b02022}
+[data-theme=light] #report .tumblr .mark{color:#285d91}
+[data-theme=light] #assateague{--paper:var(--text);--aqua:#13665b;--edge:var(--line);color:var(--secondary)}
+[data-theme=light] :is(.ag-stats,#assateague aside,.ag-budget,.ag-dates>div:first-child){background:#dfefea;color:#244c45}
+[data-theme=light] .ag-stats div+div,[data-theme=light] .ag-total{border-color:#a6c8be}
+[data-theme=light] :is(.ag-jump button,.ag-top){background:#e5e7e4;color:var(--text)}
+[data-theme=light] :is(.ag-jump button,.ag-top):active{background:#bedbd4}
+[data-theme=light] #assateague .ag-rule{background:#ffeadc;color:#6f3925}
+[data-theme=light] #assateague .ag-rule b{color:#8d3213}
+[data-theme=light] :is(.ag-list>div,.ag-dates>div,.ag-budget input){background:white;color:var(--text)}
+[data-theme=light] .ag-notes{color:var(--soft)}
