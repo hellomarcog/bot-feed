@@ -334,7 +334,7 @@ nav{overflow:visible;gap:6px}
 .demonstrating .collection img:not(:first-child){opacity:.13}
 #theme-demo{background:#111213;color:#f7f6f4}
 #theme-demo.preview-light{background:#f8f7f3;color:#18191b}
-#theme-demo .demo-top,#theme-demo .caption,#theme-demo .theme-view{color:inherit;background:transparent}
+#welcome #theme-demo .demo-top,#welcome #theme-demo .caption,#welcome #theme-demo .theme-view{color:inherit;background:transparent}
 #theme-demo .moon-icon,#theme-demo.preview-light .sun-icon{display:none}
 #theme-demo .sun-icon,#theme-demo.preview-light .moon-icon{display:inline}
 #theme-demo .theme-view{display:grid;grid-template-rows:32px minmax(0,1fr);padding:0 4px}
