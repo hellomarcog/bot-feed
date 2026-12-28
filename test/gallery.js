@@ -734,16 +734,24 @@ const toolbar=[...document.querySelectorAll('.top button')]
 slides.forEach((slide,i)=>{
   const row=slide.querySelector('.demo-top')
   const active=row.querySelector('.demo-icon')
+  if(slide.id==='theme-demo')active.append($('theme').querySelector('svg').cloneNode(true))
   row.replaceChildren(...toolbar.map(button=>{
-    if(button.id===['saved','layout','healthLink'][i])return active
+    if(button.id===['saved','layout','healthLink','theme'][i])return active
     const ghost=button.querySelector('svg').cloneNode(true)
     ghost.classList.add('ghost')
     return ghost
   }))
 })
 let step=0,loop,paused=false
-function phase(slide,on){
+function phase(slide,on,tap=true){
+  if(tap&&!reduce.matches){
+    const icon=slide.querySelector('.demo-icon')
+    icon.classList.remove('pulse')
+    void icon.offsetWidth
+    icon.classList.add('pulse')
+  }else slide.querySelector('.demo-icon').classList.remove('pulse')
   slide.classList.toggle('demonstrating',on)
+  if(slide.id==='theme-demo')slide.classList.toggle('preview-light',(document.documentElement.dataset.theme==='light')!==on)
   if(slide.id==='layout-demo'){
     slide.classList.toggle('double',on)
     slide.querySelector('.demo-icon use').setAttribute('href',on?'#one':'#two')
@@ -761,7 +769,7 @@ function choose(i){
     slide.tabIndex=j===i?0:-1
     slide.setAttribute('aria-hidden',j!==i)
     dots[j].setAttribute('aria-current',i===j?'step':'false')
-    phase(slide,false)
+    phase(slide,false,false)
   })
   $('pause').hidden=reduce.matches
   $('pause').setAttribute('aria-label',paused?'Play animation':'Pause animation')
@@ -774,7 +782,7 @@ function jump(i){
 }
 tour.addEventListener('scroll',()=>{
   if(!tour.clientWidth)return
-  const i=Math.max(0,Math.min(2,Math.round(tour.scrollLeft/tour.clientWidth)))
+  const i=Math.max(0,Math.min(slides.length-1,Math.round(tour.scrollLeft/tour.clientWidth)))
   if(i!==step)choose(i)
 },{passive:true})
 dots.forEach((dot,i)=>dot.onclick=()=>jump(i))
@@ -813,6 +821,21 @@ $('replay').onclick=()=>{
 }
 
 // A first-party flag scoped to this project. No identifier or tracking.
+// Show one non-interactive hint across all dialogs on touch devices.
+if(navigator.maxTouchPoints&&!storage('swipe-hint',false)){
+  const hintObserver=new MutationObserver(()=>{
+    const dialog=document.querySelector('dialog[open]')
+    if(!dialog)return
+    hintObserver.disconnect()
+    persist('swipe-hint',true)
+    const hint=el(dialog,'div','swipe-hint','Swipe down to dismiss')
+    const remove=()=>hint.remove()
+    dialog.addEventListener('close',remove,{once:true})
+    setTimeout(remove,2450)
+  })
+  for(const dialog of document.querySelectorAll('dialog'))
+    hintObserver.observe(dialog,{attributes:true,attributeFilter:['open']})
+}
 function welcome(){
   if(location.hash.startsWith('#/')||['#london','#assateague'].includes(location.hash))return
   try{

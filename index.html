@@ -34,9 +34,9 @@
     })
   })()
 </script>
-<link rel="stylesheet" href="test/gallery.css?v=17">
+<link rel="stylesheet" href="test/gallery.css?v=18">
 <link rel="stylesheet" href="london.css?v=2">
-<script type="module" src="test/gallery.js?v=15"></script>
+<script type="module" src="test/gallery.js?v=16"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -62,14 +62,14 @@
 <h1>Bot Feed</h1>
 <button id="find" aria-controls="searchbox" aria-label="Search posts" aria-expanded="false"><svg><use href="#search"/></svg></button>
 <button id="saved" aria-label="Saved posts" aria-pressed="false"><svg><use href="#save"/></svg></button>
-<button id="layout" aria-label="One column"><svg><use href="#one"/></svg></button>
-<button id="healthLink" aria-label="Feed status" aria-haspopup="dialog" aria-controls="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0H3Z"/><path d="m12 14 5-6M6 13h1m5-7v1m5 6h1"/><circle cx="12" cy="14" r="1.1" fill="currentColor"/></svg></button>
-<button id="about" aria-label="About Bot Feed" aria-haspopup="dialog" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.2"/></svg></button>
 <button id="theme" type="button" aria-label="Switch to light mode">
 <svg viewBox="0 0 24 24" aria-hidden="true">
 <g class="sun-icon"><circle cx="12" cy="12" r="4.1"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-14.14-1.41 1.41M6.34 17.66l-1.41 1.41"/></g>
 <path class="moon-icon" d="M20.9 14.2A9.1 9.1 0 0 1 9.8 3.1 9.1 9.1 0 1 0 20.9 14.2Z"/>
 </svg></button>
+<button id="layout" aria-label="One column"><svg><use href="#one"/></svg></button>
+<button id="healthLink" aria-label="Feed status" aria-haspopup="dialog" aria-controls="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0H3Z"/><path d="m12 14 5-6M6 13h1m5-7v1m5 6h1"/><circle cx="12" cy="14" r="1.1" fill="currentColor"/></svg></button>
+<button id="about" aria-label="About Bot Feed" aria-haspopup="dialog" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.2"/></svg></button>
 </div>
 <div id="searchbox" inert><div class="drawer"><input type="search" id="q" placeholder="Search posts or accounts" aria-label="Search posts or accounts"><button id="cancel">Cancel</button></div></div>
 <nav aria-label="Feeds and trips"><div class="tabstrip">
@@ -240,6 +240,11 @@ SOFTWARE.
 
 </section>
 
+<section id="trips-bio">
+<h3>Trip bots</h3>
+<p><strong>London</strong> compares airfare from Washington Dulles to Heathrow across summer travel dates and flags lower fares.</p>
+<p><strong>Assateague</strong> brings together places to stay and eat, trip costs and tips for spotting wild horses on the island.</p>
+</section>
 </dialog>
 <dialog class="sheet" id="welcome" aria-labelledby="welcome-title" aria-describedby="intro">
 <div class="info-head"><h2 id="welcome-title" tabindex="-1" autofocus>Welcome to Bot Feed</h2><form method="dialog"><button aria-label="Close welcome"><svg aria-hidden="true"><use href="#close"/></svg></button></form></div>
@@ -249,7 +254,7 @@ SOFTWARE.
 <span class="demo-top" aria-hidden="true"><span class="demo-icon"><svg aria-hidden="true"><use href="#save"/></svg></span></span>
 <span class="demo-grid" aria-hidden="true">
 <span class="collection"><img alt="" data-preview="./thumbs/tumblr-836806436135878656-9b79ad3f885e-360.webp"><img alt="" data-preview="./thumbs/substack-416893379-19efe32e5e5e-360.webp"><img alt="" data-preview="./thumbs/tumblr-836904619310465024-83c65e342d09-360.webp"><img alt="" data-preview="./thumbs/tumblr-836549892105175040-cfffdf3e8a8a-360.webp"></span>
-<span class="saved-tag"><svg><use href="#save"/></svg>Saved posts</span></span>
+<span class="saved-tag"><svg><use href="#save"/></svg></span></span>
 <span class="caption">View the posts you’ve saved on this device.</span></button>
 <button class="demo" id="layout-demo" aria-label="Try switching columns">
 <span class="demo-top" aria-hidden="true"><span class="demo-icon"><svg aria-hidden="true"><use href="#two"/></svg></span></span>
@@ -266,10 +271,16 @@ SOFTWARE.
 <span class="mock-sheet"><strong>Feed status</strong><span class="state ok">Gallery check passed</span>
 <span class="mock-bar"><i></i><i></i><i></i></span><small>Example dashboard</small></span>
 </span><span class="caption">View the status and latest updates for each feed.</span> </button>
+<button class="demo" id="theme-demo" aria-label="Preview light and dark mode">
+<span class="demo-top" aria-hidden="true"><span class="demo-icon"></span></span>
+<span class="demo-grid theme-view" aria-hidden="true">
+<span class="mini-tabs"><b>All</b> X　 Substack　 Tumblr</span>
+<span class="mini-photos"><img alt="" data-preview="./thumbs/tumblr-836806436135878656-9b79ad3f885e-360.webp"><img alt="" data-preview="./thumbs/substack-416893379-19efe32e5e5e-360.webp"></span></span>
+<span class="caption">Switch between light and dark mode.</span></button>
 </div>
 <div class="tour-controls">
 
-<div id="dots"><button aria-label="1 of 3, saved posts"></button><button aria-label="2 of 3, columns"></button><button aria-label="3 of 3, dashboard"></button></div>
+<div id="dots"><button aria-label="1 of 4, saved posts"></button><button aria-label="2 of 4, columns"></button><button aria-label="3 of 4, dashboard"></button><button aria-label="4 of 4, light and dark mode"></button></div>
 <button id="pause" aria-label="Pause animation"><svg aria-hidden="true"><use href="#pause-mark"/></svg></button>
 </div>
 
