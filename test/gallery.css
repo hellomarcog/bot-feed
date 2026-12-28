@@ -350,3 +350,7 @@ nav{overflow:visible;gap:6px}
 }
 @keyframes hint{0%,10%,100%{opacity:0}22%,85%{opacity:1}}
 @keyframes swipe{0%,100%{transform:translateY(-3px)}55%{transform:translateY(4px)}}
+
+/* Keep the sticky footprint stable while both rows move together. */
+header{transition:transform .33s var(--ease),opacity .24s ease-out}
+header.away{transform:translateY(-102%);opacity:0;pointer-events:none;transition-duration:.28s,.21s}

@@ -457,7 +457,33 @@ $('more').onclick=()=>{limit+=48;appendTiles()}
 new IntersectionObserver(entries=>{
   if(entries[0].isIntersecting&&!$('more').hidden&&!detail.open)$('more').click()
 },{rootMargin:'600px'}).observe($('more'))
-function reset(){limit=48;window.scrollTo(0,0);render()}
+// Accumulate travel in one direction and ignore elastic overscroll.
+const header=document.querySelector('header')
+let lastY=scrollY,travel=0
+function revealHeader(){
+  header.classList.remove('away')
+  travel=0
+  lastY=scrollY
+}
+function trackHeader(){
+  const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight)
+  const y=Math.min(maxY,Math.max(0,scrollY))
+  const dy=y-lastY
+  lastY=y
+  if(y<=header.offsetHeight||!$('searchbox').inert||document.body.classList.contains('london-view')||header.querySelector(':focus-visible')){
+    revealHeader()
+    lastY=y
+    return
+  }
+  if(!dy||document.querySelector('dialog[open]'))return
+  if(dy*travel<0)travel=0
+  travel+=dy
+  if(travel>=28)header.classList.add('away')
+  else if(travel<=-10)revealHeader()
+}
+header.addEventListener('focusin',revealHeader)
+window.addEventListener('scroll',trackHeader,{passive:true})
+function reset(){revealHeader();limit=48;window.scrollTo(0,0);render()}
 for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>{
   platform=b.dataset.p
   for(const tab of document.querySelectorAll('[data-p]'))tab.setAttribute('aria-pressed',tab===b)
@@ -487,6 +513,7 @@ $('layout').onclick=()=>{
     const offset=Math.max(0,edge-before[anchor].top)
     const target=offset?edge-offset*rect.height/before[anchor].height:before[anchor].top
     window.scrollBy(0,rect.top-target)
+    revealHeader()
     shade()
   }
   if(reduce.matches||!grid.animate)return

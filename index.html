@@ -19,24 +19,33 @@
         toggle.setAttribute('aria-label',toggle.title)
       }
     }
-    let light=false
-    try{light=localStorage.getItem(key)==='light'}catch{}
-    apply(light)
+    const system=matchMedia('(prefers-color-scheme: light)')
+    let preference
+    try{preference=localStorage.getItem(key)}catch{}
+    function syncTheme(){
+      apply(preference==='light'||(preference!=='dark'&&system.matches))
+    }
+    syncTheme()
+    system.addEventListener('change',syncTheme)
     document.addEventListener('DOMContentLoaded',()=>{
-      apply(root.dataset.theme==='light')
+      syncTheme()
       document.getElementById('theme').onclick=()=>{
-        apply(root.dataset.theme!=='light')
-        try{localStorage.setItem(key,root.dataset.theme)}catch{}
+        preference=root.dataset.theme==='light'?'dark':'light'
+        syncTheme()
+        try{localStorage.setItem(key,preference)}catch{}
       }
     })
     window.addEventListener('storage',event=>{
-      if(event.key===key)apply(event.newValue==='light')
+      if(event.key===key||event.key===null){
+        preference=event.newValue
+        syncTheme()
+      }
     })
   })()
 </script>
-<link rel="stylesheet" href="test/gallery.css?v=19">
+<link rel="stylesheet" href="test/gallery.css?v=20">
 <link rel="stylesheet" href="london.css?v=2">
-<script type="module" src="test/gallery.js?v=16"></script>
+<script type="module" src="test/gallery.js?v=17"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -62,12 +71,12 @@
 <h1>Bot Feed</h1>
 <button id="find" aria-controls="searchbox" aria-label="Search posts" aria-expanded="false"><svg><use href="#search"/></svg></button>
 <button id="saved" aria-label="Saved posts" aria-pressed="false"><svg><use href="#save"/></svg></button>
+<button id="layout" aria-label="One column"><svg><use href="#one"/></svg></button>
 <button id="theme" type="button" aria-label="Switch to light mode">
 <svg viewBox="0 0 24 24" aria-hidden="true">
 <g class="sun-icon"><circle cx="12" cy="12" r="4.1"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41m0-14.14-1.41 1.41M6.34 17.66l-1.41 1.41"/></g>
 <path class="moon-icon" d="M20.9 14.2A9.1 9.1 0 0 1 9.8 3.1 9.1 9.1 0 1 0 20.9 14.2Z"/>
 </svg></button>
-<button id="layout" aria-label="One column"><svg><use href="#one"/></svg></button>
 <button id="healthLink" aria-label="Feed status" aria-haspopup="dialog" aria-controls="health"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0H3Z"/><path d="m12 14 5-6M6 13h1m5-7v1m5 6h1"/><circle cx="12" cy="14" r="1.1" fill="currentColor"/></svg></button>
 <button id="about" aria-label="About Bot Feed" aria-haspopup="dialog" aria-controls="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.2"/></svg></button>
 </div>
