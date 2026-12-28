@@ -831,3 +831,25 @@ window.addEventListener('hashchange',()=>{if($('welcome').open)$('welcome').clos
 welcome()
 route()
 refresh()
+
+function updateTripCost(){
+  const price=$('ag-price').valueAsNumber
+  const valid=Number.isFinite(price)&&price>=0
+  const dollars=n=>'$'+(Math.abs(n)/100).toLocaleString('en-US',{maximumFractionDigits:2})
+  const total=Math.round(price*100)+40000+($('ag-boat').checked?17500:0)
+  $('ag-sum').textContent=valid?dollars(total):'—'
+  $('ag-room').textContent=!valid?'Enter the room total for both nights.':total===90000?'At the $900 ceiling.':dollars(total-90000)+(total>90000?' over':' left under')+' the $900 ceiling.'
+}
+$('ag-price').addEventListener('input',updateTripCost)
+$('ag-boat').addEventListener('change',updateTripCost)
+updateTripCost()
+for(const shortcut of document.querySelectorAll('#assateague [data-go]')){
+  shortcut.onclick=()=>{
+    const target=$(shortcut.dataset.go)
+    const offset=document.querySelector('header').getBoundingClientRect().height
+    const top=target.id==='assateague'?0:window.scrollY+target.getBoundingClientRect().top-offset-8
+    target.tabIndex=-1
+    target.focus({preventScroll:true})
+    window.scrollTo({top,behavior:reduce.matches?'instant':'smooth'})
+  }
+}

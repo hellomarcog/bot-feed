@@ -241,8 +241,53 @@ nav{overflow:visible;gap:6px}
 .tabstrip.has-right{--right:30px}
 @media(max-width:420px){.tabstrip{gap:13px}}
 @media(max-width:355px){.tabstrip{gap:8px}}
-#assateague{max-width:640px;margin:24px auto;padding:0 var(--inset) 60px;line-height:1.55;color:var(--soft)}
-#assateague .eyebrow{font:11px monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
-#assateague h2{font-size:clamp(28px,6vw,42px);letter-spacing:-.04em;margin:8px 0;color:white}
-#assateague h3{font-size:17px;border-top:1px solid #343537;margin:24px 0 6px;padding-top:16px;color:white}
-#assateague a{display:inline-block;color:var(--accent);padding:20px 0}
+
+.tabstrip .trip-break{align-self:center;width:1px;height:18px;background:#57595e;flex:none;margin:0 2px}
+#assateague{--paper:#f5f3ed;--aqua:#9fd9cc;--edge:#383a3d;max-width:710px;margin:0 auto;padding:12px clamp(6px,3vw,22px) 60px;color:#cdced2;font-size:clamp(16px,1.5vw,18px);line-height:1.58;overflow-wrap:anywhere}
+#assateague :is(b,strong,h2,h3,h4){color:var(--paper)}
+#assateague p{margin:12px 0}
+#assateague .ag-label,#assateague em,#assateague h3 small{font:600 13px/1.45 system-ui;letter-spacing:.035em;color:var(--aqua)}
+#assateague .ag-label{text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+#assateague h2,#assateague h3{font:400 clamp(33px,7vw,48px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:10px 0}
+#assateague h2{font-size:clamp(32px,9vw,68px)}
+#assateague h3{font-size:clamp(28px,5vw,38px);border-top:1px solid var(--edge);padding-top:25px;margin:42px 0 18px}
+#assateague h3 small{display:block;margin-bottom:6px}
+#assateague h4{font-size:1.14em;line-height:1.3;letter-spacing:-.018em;margin:24px 0 6px}
+.ag-intro{padding:12px 0 6px}
+.ag-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 4px;padding:15px 0;background:#1b2929;border-radius:14px;font-size:14px;text-align:center;color:#b6c9c8}
+.ag-stats div+div{border-left:1px solid #3a5050}
+.ag-stats b{display:block;font-size:clamp(16px,4.4vw,22px);letter-spacing:-.025em}
+.ag-jump{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:22px}
+.ag-jump button,.ag-top{background:#242629;color:#f4f2ec;border-radius:9px;font-size:14px;min-width:0;font-weight:600}
+.ag-jump button:active,.ag-top:active{background:#374541}
+#assateague aside,.ag-budget{border-radius:14px;background:#1b2929;padding:17px;margin:22px 0;color:#dae8e7}
+#assateague aside b,.ag-notes b,.ag-route b{display:block;margin-bottom:4px}
+#assateague .ag-rule{background:#32241f}
+#assateague .ag-rule b{color:#ffb18e}
+.ag-route{margin:22px 0}
+.ag-route div{position:relative;padding:0 0 20px 23px}
+.ag-route div:last-child{padding-bottom:0}
+.ag-route div:not(:last-child):before{content:"";position:absolute;left:5px;top:12px;bottom:-12px;width:1px;background:#567772}
+.ag-route div:after{content:"";position:absolute;left:1px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--aqua)}
+#assateague ol{padding-left:24px}
+#assateague li{padding-left:4px;margin:14px 0}
+#assateague li::marker{color:var(--aqua);font-weight:bold}
+.ag-list,.ag-dates{margin:20px 0}
+.ag-list>div,.ag-dates>div{background:#1c1e21;border-radius:14px;padding:16px;margin:10px 0}
+#assateague .ag-list h4{margin:3px 0}
+#assateague .ag-list strong{font-variant-numeric:tabular-nums;color:var(--aqua)}
+.ag-dates>div{display:grid;grid-template-columns:1fr auto;gap:5px 8px}
+.ag-dates>div:first-child{background:#1b2929}
+#assateague .ag-dates p{grid-column:1/-1;margin:0}
+.ag-dates em{white-space:nowrap;margin-left:5px}
+.ag-budget>div,.ag-budget label,.ag-budget span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ag-budget>div,.ag-budget label{padding:9px 0;font-variant-numeric:tabular-nums}
+.ag-budget input{color:white;background:#111b1b;border:1px solid #688982;border-radius:8px;accent-color:var(--aqua);margin:0}
+#ag-price{width:5em;text-align:right;padding:8px 5px;min-height:44px}
+#ag-boat{padding:0;width:21px;height:21px;flex:none}
+.ag-total{border-top:1px solid #567772;margin-top:10px;font-weight:bold}
+#ag-sum{font-size:1.35em;color:var(--aqua)}
+#assateague #ag-room{font-size:15px;margin:0}
+.ag-notes{font-size:14px;color:#adb2b6;border-top:1px solid var(--edge);padding-top:20px;margin-top:34px}
+.ag-top{margin:22px auto;width:100%}
+@media(max-width:360px){.ag-jump{grid-template-columns:repeat(3,1fr)}.ag-stats{font-size:12px}.ag-budget{padding:12px}}
