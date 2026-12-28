@@ -228,3 +228,21 @@ nav{position:relative}
 .demonstrating .collection img:nth-child(2),.demonstrating .collection img:nth-child(3){opacity:0;transform:scale(.8)}
 .demonstrating .collection img:is(:first-child,:last-child){height:calc(200% + 5px)}
 
+
+/* Only the tab strip scrolls. Keep the filter outside its mask. */
+nav{overflow:visible;gap:6px}
+.tabstrip{position:relative;display:flex;gap:20px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-padding-inline:28px;
+ --fade:linear-gradient(to right,transparent,#000 var(--left,0px),#000 calc(100% - var(--right,0px)),transparent);
+ -webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.tabstrip::-webkit-scrollbar{display:none}
+.tabstrip button{flex:none;white-space:nowrap}
+.tabstrip button:focus-visible{outline-offset:-2px}
+.tabstrip.has-left{--left:30px}
+.tabstrip.has-right{--right:30px}
+@media(max-width:420px){.tabstrip{gap:13px}}
+@media(max-width:355px){.tabstrip{gap:8px}}
+#assateague{max-width:640px;margin:24px auto;padding:0 var(--inset) 60px;line-height:1.55;color:var(--soft)}
+#assateague .eyebrow{font:11px monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+#assateague h2{font-size:clamp(28px,6vw,42px);letter-spacing:-.04em;margin:8px 0;color:white}
+#assateague h3{font-size:17px;border-top:1px solid #343537;margin:24px 0 6px;padding-top:16px;color:white}
+#assateague a{display:inline-block;color:var(--accent);padding:20px 0}

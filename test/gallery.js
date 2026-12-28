@@ -100,20 +100,34 @@ function activeFilters(){
   }
 }
 const nav=document.querySelector('nav')
+const strip=nav.querySelector('.tabstrip')
+function fadeTabs(){
+  strip.classList.toggle('has-left',strip.scrollLeft>1)
+  strip.classList.toggle('has-right',strip.scrollWidth-strip.clientWidth-strip.scrollLeft>1)
+}
+strip.addEventListener('scroll',fadeTabs,{passive:true})
+function revealTab(tab){
+  const x=tab.offsetLeft, end=x+tab.offsetWidth
+  if(x<strip.scrollLeft+30 || end>strip.scrollLeft+strip.clientWidth-30)
+    strip.scrollTo({left:x+(tab.offsetWidth-strip.clientWidth)/2,behavior:reduce.matches?'instant':'smooth'})
+}
+strip.addEventListener('focusin',e=>{if(e.target.matches('[data-p]'))revealTab(e.target)})
 function alignIndicator(){
+  fadeTabs()
   const selected=nav.querySelector('[aria-pressed=true]')
   const line=$('indicator')
   line.style.transform='translateX('+selected.offsetLeft+'px)'
   line.style.width=selected.offsetWidth+'px'
 }
 const navSize=new ResizeObserver(alignIndicator)
-for(const node of [nav,...nav.querySelectorAll('[data-p]')])navSize.observe(node)
+for(const node of [strip,...nav.querySelectorAll('[data-p]')])navSize.observe(node)
 alignIndicator()
 function clearView(){
   filters={};onlySaved=false;platform='all'
   $('q').value='';$('searchbox').inert=true;$('find').setAttribute('aria-expanded','false')
   for(const tab of document.querySelectorAll('[data-p]'))tab.setAttribute('aria-pressed',tab.dataset.p==='all')
   alignIndicator()
+  revealTab(nav.querySelector("[aria-pressed=true]"))
 }
 function showAbout(author){
   $('info').showModal()
@@ -186,9 +200,10 @@ $('share').onclick=async()=>{
   catch{prompt('Copy this link',url)}
 }
 function route(){
-  if(location.hash==='#london'){
+  if(['#london','#assateague'].includes(location.hash)){
     if(detail.open)closePost()
-    if(platform!=='london')document.querySelector('[data-p=london]').click()
+    const trip=location.hash.slice(1)
+    if(platform!==trip)nav.querySelector('[data-p='+trip+']').click()
     return
   }
   const m=location.hash.match(/^#\/(x|substack|tumblr)\/(\d+)$/)
@@ -399,17 +414,20 @@ for(const target of [window,window.visualViewport]){
 }
 reduce.addEventListener('change',queueShade)
 new ResizeObserver(queueShade).observe($('status'))
-function londonView(){
-  const on=platform==='london'
+function tripView(){
+  const on=platform==='london'||platform==='assateague'
   document.body.classList.toggle('london-view',on)
-  $('london').hidden=!on
-  if(on!==(location.hash==='#london')&&!location.hash.startsWith('#/'))history.replaceState(history.state,'',on?'#london':location.pathname+location.search)
-  if(on)showLondon($('london'))
+  $('london').hidden=platform!=='london'
+  $('assateague').hidden=platform!=='assateague'
+  const hash=on?'#'+platform:''
+  if((on||['#london','#assateague'].includes(location.hash))&&location.hash!==hash&&!location.hash.startsWith('#/'))
+    history.replaceState(history.state,'',location.pathname+location.search+hash)
+  if(platform==='london')showLondon($('london'))
   return on
 }
 function render(){
   pending=false
-  if(londonView()){shown=[];grid.replaceChildren();$('more').hidden=true;return}
+  if(tripView()){shown=[];grid.replaceChildren();$('more').hidden=true;return}
   shown=select(items,platform,$('q').value,onlySaved?saved:null,false)
     .filter(p=>matches(p,filters,opened)&&(!filters.photos||!missing.has(p.key)))
   colorize(shown)
@@ -444,6 +462,7 @@ for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>{
   platform=b.dataset.p
   for(const tab of document.querySelectorAll('[data-p]'))tab.setAttribute('aria-pressed',tab===b)
   alignIndicator()
+  revealTab(nav.querySelector("[aria-pressed=true]"))
   reset()
 }
 $('saved').onclick=()=>{onlySaved=!onlySaved;reset()}
@@ -795,7 +814,7 @@ $('replay').onclick=()=>{
 
 // A first-party flag scoped to this project. No identifier or tracking.
 function welcome(){
-  if(location.hash.startsWith('#/')||location.hash==='#london')return
+  if(location.hash.startsWith('#/')||['#london','#assateague'].includes(location.hash))return
   try{
     if(document.cookie.split(';').some(pair=>pair.trim()==='bot_feed_welcome=1'))return
   }catch{}
