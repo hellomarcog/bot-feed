@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id)
+// London trip tab. Data lives in data/london.json.
 const el=(parent,tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
 const day=iso=>new Date(iso+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})
 const usd=n=>'$'+n.toLocaleString('en-US')
@@ -8,18 +8,19 @@ const table=(parent,heads,rows,lowAt)=>{
   for(const r of rows){const tr=el(t,'tr',null,lowAt&&lowAt(r)?'low':'');for(const c of r.cells)el(tr,'td',c)}
 }
 const card=(parent,head,lines)=>{const c=el(parent,'div',null,'card');el(c,'b',head);for(const l of lines)if(l)el(c,'div',l)}
-async function load(){
+async function fetchData(){
   // Raw file first: Pages can lag behind a data-only commit.
   for(const src of ['https://raw.githubusercontent.com/hellomarcog/bot-feed/main/data/london.json','./data/london.json']){
     try{const r=await fetch(src,{cache:'no-store'});if(r.ok)return await r.json()}catch{}
   }
   throw new Error('unavailable')
 }
-load().then(d=>{
-  $('title').textContent=d.title
-  $('trip').textContent=d.trip
-  $('updated').textContent='Last checked '+day(d.updated)+'. Updates every other day. Nothing is booked.'
-  const root=$('content'),low=Math.min(...d.windows.map(w=>w.price))
+function draw(root,d){
+  root.replaceChildren()
+  el(root,'h2',d.title,'title')
+  el(root,'p',d.trip,'soft')
+  el(root,'p','Last checked '+day(d.updated)+'. Updates every other day. Nothing is booked.','soft')
+  const low=Math.min(...d.windows.map(w=>w.price))
   el(root,'h2','What counts as a good fare')
   for(const s of d.steal)card(root,s.label,[s.rule])
   el(root,'h2','Total for all 3, nonstop')
@@ -36,4 +37,13 @@ load().then(d=>{
   el(root,'h2','Hotel shortlist')
   el(root,'p',d.hotel_note,'soft')
   for(const h of d.hotels)card(root,h.name,[h.area+' · '+h.rating,h.room,h.price,h.extra])
-}).catch(()=>{$('updated').textContent='Trip data is unavailable right now. Try again shortly.'})
+}
+let loading=false
+export async function showLondon(root){
+  if(loading)return
+  loading=true
+  if(!root.childElementCount)el(root,'p','Loading trip data…','soft')
+  try{draw(root,await fetchData())}
+  catch{root.replaceChildren();el(root,'p','Trip data is unavailable right now. Try again shortly.','soft')}
+  loading=false
+}

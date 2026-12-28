@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111213">
 <title>Bot Feed</title>
-<link rel="stylesheet" href="test/gallery.css?v=13">
-<script type="module" src="test/gallery.js?v=12"></script>
+<link rel="stylesheet" href="test/gallery.css?v=14">
+<link rel="stylesheet" href="london.css?v=2">
+<script type="module" src="test/gallery.js?v=13"></script>
 </head>
 <body>
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -42,12 +43,12 @@
 <button data-p="x" aria-label="X"><svg class="mark"><use href="#x-mark"/></svg></button>
 <button data-p="substack">Substack</button>
 <button data-p="tumblr">Tumblr</button>
-<a class="tab" href="./london.html">London</a>
+<button data-p="london" aria-pressed="false">London</button>
 <button id="filter" aria-label="Filter posts" aria-haspopup="dialog"><svg><use href="#tune"/></svg></button>
 <span id="indicator" aria-hidden="true"></span></nav><div id="active" hidden></div></header>
 <div id="status" role="status">Loading posts…</div>
 <section id="grid" aria-label="Post gallery"></section>
-<button id="more" hidden>Load more</button><footer><a href="./classic.html">Classic feed</a><button id="refresh">Refresh ↻</button></footer>
+<button id="more" hidden>Load more</button><section id="london" aria-label="London trip" hidden></section><footer><a href="./classic.html">Classic feed</a><button id="refresh">Refresh ↻</button></footer>
 </main>
 <dialog id="detail" aria-label="Post details">
 <div class="detailbar" tabindex="-1" autofocus><button id="back" aria-label="Close post"><svg><use href="#close"/></svg></button><span id="position"></span>

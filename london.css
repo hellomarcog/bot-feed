@@ -1,14 +1,12 @@
-:root{background:#111213;color:#f7f6f4;color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-body{margin:0}
-main{max-width:720px;margin:0 auto;padding:16px 14px 48px}
-a{color:#ff865d}
-.back{display:inline-block;padding:8px 0;text-decoration:none;font-weight:600}
-h1{font-size:27px;letter-spacing:-.03em;margin:8px 0}
-h2{font-size:19px;margin:30px 0 10px}
-.soft{color:#afafb3;font-size:14px;margin:6px 0}
-.card{background:#1b1c1e;border-radius:14px;padding:13px 14px;margin:8px 0;font-size:15px;line-height:1.45}
-.card b{display:block}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #2a2b2e;vertical-align:top}
-th{color:#afafb3;font-weight:600}
-tr.low td{color:#8fe3a1;font-weight:600}
+#london{padding:4px var(--inset) 40px;max-width:720px;margin:0 auto;box-sizing:border-box}
+#london[hidden],.london-view :is(#status,#grid,#more,#active,footer){display:none!important}
+.london-view :is(#find,#saved,#layout,#filter){visibility:hidden}
+#london h2{font-size:19px;margin:28px 0 10px}
+#london h2.title{font-size:24px;letter-spacing:-.03em;margin:12px 0 8px}
+#london .soft{color:var(--soft);font-size:14px;margin:6px 0}
+#london .card{background:#1b1c1e;border-radius:var(--curve);padding:13px 14px;margin:8px 0;font-size:15px;line-height:1.45}
+#london .card b{display:block}
+#london table{width:100%;border-collapse:collapse;font-size:14px}
+#london :is(th,td){text-align:left;padding:8px 6px;border-bottom:1px solid #2a2b2e;vertical-align:top}
+#london th{color:var(--soft);font-weight:600}
+#london tr.low td{color:#8fe3a1;font-weight:600}

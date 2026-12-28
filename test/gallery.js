@@ -2,6 +2,7 @@ import {matches,topics,colorize,palette} from './explore.mjs'
 import {read,select,names,platforms,safe,publicImages} from '../feed.mjs'
 import {combine,fromNotes} from '../sources.mjs'
 import {pull,sources} from '../updates.mjs'
+import {showLondon} from '../london.js?v=2'
 
 const $=id=>document.getElementById(id)
 const grid=$('grid'), detail=$('detail'), reader=$('reader')
@@ -185,6 +186,11 @@ $('share').onclick=async()=>{
   catch{prompt('Copy this link',url)}
 }
 function route(){
+  if(location.hash==='#london'){
+    if(detail.open)closePost()
+    if(platform!=='london')document.querySelector('[data-p=london]').click()
+    return
+  }
   const m=location.hash.match(/^#\/(x|substack|tumblr)\/(\d+)$/)
   if(!m){if(detail.open)closePost();return}
   const key=m[1]+':'+m[2]
@@ -393,8 +399,17 @@ for(const target of [window,window.visualViewport]){
 }
 reduce.addEventListener('change',queueShade)
 new ResizeObserver(queueShade).observe($('status'))
+function londonView(){
+  const on=platform==='london'
+  document.body.classList.toggle('london-view',on)
+  $('london').hidden=!on
+  if(on!==(location.hash==='#london')&&!location.hash.startsWith('#/'))history.replaceState(history.state,'',on?'#london':location.pathname+location.search)
+  if(on)showLondon($('london'))
+  return on
+}
 function render(){
   pending=false
+  if(londonView()){shown=[];grid.replaceChildren();$('more').hidden=true;return}
   shown=select(items,platform,$('q').value,onlySaved?saved:null,false)
     .filter(p=>matches(p,filters,opened)&&(!filters.photos||!missing.has(p.key)))
   colorize(shown)
@@ -780,7 +795,7 @@ $('replay').onclick=()=>{
 
 // A first-party flag scoped to this project. No identifier or tracking.
 function welcome(){
-  if(location.hash.startsWith('#/'))return
+  if(location.hash.startsWith('#/')||location.hash==='#london')return
   try{
     if(document.cookie.split(';').some(pair=>pair.trim()==='bot_feed_welcome=1'))return
   }catch{}
@@ -795,4 +810,5 @@ function welcome(){
 }
 window.addEventListener('hashchange',()=>{if($('welcome').open)$('welcome').close()})
 welcome()
+route()
 refresh()
