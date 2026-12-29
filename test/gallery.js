@@ -457,29 +457,46 @@ $('more').onclick=()=>{limit+=48;appendTiles()}
 new IntersectionObserver(entries=>{
   if(entries[0].isIntersecting&&!$('more').hidden&&!detail.open)$('more').click()
 },{rootMargin:'600px'}).observe($('more'))
-// Accumulate travel in one direction and ignore elastic overscroll.
+// Match forward scroll exactly. Only the return uses a timed transition.
 const header=document.querySelector('header')
-let lastY=scrollY,travel=0
+let lastY=scrollY,reverseTravel=0,hiddenPixels=0
 function revealHeader(){
-  header.classList.remove('away')
-  travel=0
-  lastY=scrollY
+  header.classList.remove('following-scroll')
+  header.style.removeProperty('transform')
+  header.style.removeProperty('opacity')
+  hiddenPixels=reverseTravel=0
+  lastY=Math.max(0,scrollY)
 }
 function trackHeader(){
   const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight)
   const y=Math.min(maxY,Math.max(0,scrollY))
   const dy=y-lastY
   lastY=y
-  if(y<=header.offsetHeight||!$('searchbox').inert||document.body.classList.contains('london-view')||header.querySelector(':focus-visible')){
+  if(!y||!$('searchbox').inert||document.body.classList.contains('london-view')||header.querySelector(':focus-visible')){
     revealHeader()
     lastY=y
     return
   }
   if(!dy||document.querySelector('dialog[open]'))return
-  if(dy*travel<0)travel=0
-  travel+=dy
-  if(travel>=28)header.classList.add('away')
-  else if(travel<=-10)revealHeader()
+  if(dy<0){
+    reverseTravel-=dy
+    if(reverseTravel>=10){revealHeader();return}
+    if(hiddenPixels<=y)return
+  }else{
+    reverseTravel=0
+    // If the user interrupts a reveal, resume at its current visual position.
+    if(!header.classList.contains('following-scroll')){
+      hiddenPixels=Math.max(0,-header.getBoundingClientRect().top)
+      header.classList.add('following-scroll')
+    }
+  }
+  const height=header.offsetHeight
+  const next=Math.min(height,y,hiddenPixels+Math.max(0,dy))
+  if(next===hiddenPixels||!height)return
+  hiddenPixels=next
+  header.style.transform='translate3d(0,'+(-next)+'px,0)'
+  // Fade just the last part so the tabs remain readable on short scrolls.
+  header.style.opacity=Math.min(1,3*(height-next)/height)
 }
 header.addEventListener('focusin',revealHeader)
 window.addEventListener('scroll',trackHeader,{passive:true})
