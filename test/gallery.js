@@ -199,8 +199,9 @@ $('share').onclick=async()=>{
   try{await navigator.clipboard.writeText(url);$('shared').textContent='Link copied';clearTimeout(timer);timer=setTimeout(()=>$('shared').textContent='',2000)}
   catch{prompt('Copy this link',url)}
 }
+const featureHashes=['#london','#assateague','#style']
 function route(){
-  if(['#london','#assateague'].includes(location.hash)){
+  if(featureHashes.includes(location.hash)){
     if(detail.open)closePost()
     const trip=location.hash.slice(1)
     if(platform!==trip)nav.querySelector('[data-p='+trip+']').click()
@@ -415,12 +416,13 @@ for(const target of [window,window.visualViewport]){
 reduce.addEventListener('change',queueShade)
 new ResizeObserver(queueShade).observe($('status'))
 function tripView(){
-  const on=platform==='london'||platform==='assateague'
+  const on=featureHashes.includes('#'+platform)
   document.body.classList.toggle('london-view',on)
   $('london').hidden=platform!=='london'
+  $('style').hidden=platform!=='style'
   $('assateague').hidden=platform!=='assateague'
   const hash=on?'#'+platform:''
-  if((on||['#london','#assateague'].includes(location.hash))&&location.hash!==hash&&!location.hash.startsWith('#/'))
+  if((on||featureHashes.includes(location.hash))&&location.hash!==hash&&!location.hash.startsWith('#/'))
     history.replaceState(history.state,'',location.pathname+location.search+hash)
   if(platform==='london')showLondon($('london'))
   return on
@@ -898,7 +900,7 @@ if(navigator.maxTouchPoints&&!storage('swipe-hint',false)){
     hintObserver.observe(dialog,{attributes:true,attributeFilter:['open']})
 }
 function welcome(){
-  if(location.hash.startsWith('#/')||['#london','#assateague'].includes(location.hash))return
+  if(location.hash.startsWith('#/')||featureHashes.includes(location.hash))return
   try{
     if(document.cookie.split(';').some(pair=>pair.trim()==='bot_feed_welcome=1'))return
   }catch{}
@@ -937,3 +939,11 @@ for(const shortcut of document.querySelectorAll('#assateague [data-go]')){
     window.scrollTo({top,behavior:reduce.matches?'instant':'smooth'})
   }
 }
+
+const stylePalette=document.querySelector('#style .st-palette')
+stylePalette.addEventListener('click',event=>{
+  const chip=event.target.closest('button')
+  if(!chip)return
+  for(const color of stylePalette.children)color.setAttribute('aria-pressed',color===chip)
+  stylePalette.nextElementSibling.value=chip.getAttribute('aria-label')
+})
