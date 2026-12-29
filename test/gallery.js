@@ -457,46 +457,63 @@ $('more').onclick=()=>{limit+=48;appendTiles()}
 new IntersectionObserver(entries=>{
   if(entries[0].isIntersecting&&!$('more').hidden&&!detail.open)$('more').click()
 },{rootMargin:'600px'}).observe($('more'))
-// Match forward scroll exactly. Only the return uses a timed transition.
+// Let Safari scroll the header and the tiles in the same document layer.
+// Only pin during a return or while controls need to stay visible.
 const header=document.querySelector('header')
-let lastY=scrollY,reverseTravel=0,hiddenPixels=0
+let lastY=scrollY,reverseTravel=0,anchorY=0,returnMotion
+function releaseHeader(y){
+  returnMotion?.cancel()
+  anchorY=Math.max(0,y)
+  header.classList.remove('pinned')
+  header.style.top=anchorY ? anchorY+'px' : ''
+}
 function revealHeader(){
-  header.classList.remove('following-scroll')
-  header.style.removeProperty('transform')
-  header.style.removeProperty('opacity')
-  hiddenPixels=reverseTravel=0
+  reverseTravel=0
   lastY=Math.max(0,scrollY)
+  if(header.classList.contains('pinned'))return
+  const top=Math.max(-header.offsetHeight,header.getBoundingClientRect().top)
+  const opacity=header.style.opacity||1
+  header.style.top=header.style.opacity=''
+  header.classList.add('pinned')
+  if(top<0&&!reduce.matches){
+    returnMotion=header.animate([
+      {transform:'translateY('+top+'px)',opacity},
+      {transform:'translateY(0)',opacity:1}
+    ],{duration:330,easing:'cubic-bezier(.2,.8,.18,1)'})
+  }
 }
 function trackHeader(){
   const maxY=Math.max(0,document.documentElement.scrollHeight-innerHeight)
   const y=Math.min(maxY,Math.max(0,scrollY))
   const dy=y-lastY
   lastY=y
-  if(!y||!$('searchbox').inert||document.body.classList.contains('london-view')||header.querySelector(':focus-visible')){
+  if(document.querySelector('dialog[open]'))return
+  if(!$('searchbox').inert||document.body.classList.contains('london-view')||header.querySelector(':focus-visible')){
     revealHeader()
     lastY=y
     return
   }
-  if(!dy||document.querySelector('dialog[open]'))return
+  if(!y){
+    reverseTravel=0
+    releaseHeader(0)
+    header.style.opacity=''
+    return
+  }
+  if(!dy)return
   if(dy<0){
     reverseTravel-=dy
-    if(reverseTravel>=10){revealHeader();return}
-    if(hiddenPixels<=y)return
-  }else{
-    reverseTravel=0
-    // If the user interrupts a reveal, resume at its current visual position.
-    if(!header.classList.contains('following-scroll')){
-      hiddenPixels=Math.max(0,-header.getBoundingClientRect().top)
-      header.classList.add('following-scroll')
-    }
+    if(reverseTravel>=10||y<=anchorY)revealHeader()
+    return
   }
+  reverseTravel=0
+  if(header.classList.contains('pinned')){
+    // Capture an interrupted return once, then let native scrolling take over.
+    releaseHeader(y-dy+header.getBoundingClientRect().top)
+  }
+  // Only fade the last third. Never reposition on successive scroll events.
   const height=header.offsetHeight
-  const next=Math.min(height,y,hiddenPixels+Math.max(0,dy))
-  if(next===hiddenPixels||!height)return
-  hiddenPixels=next
-  header.style.transform='translate3d(0,'+(-next)+'px,0)'
-  // Fade just the last part so the tabs remain readable on short scrolls.
-  header.style.opacity=Math.min(1,3*(height-next)/height)
+  const opacity=height ? Math.max(0,Math.min(1,3*(height-y+anchorY)/height)) : 1
+  if(Number(header.style.opacity||1)!==opacity)header.style.opacity=opacity
 }
 header.addEventListener('focusin',revealHeader)
 window.addEventListener('scroll',trackHeader,{passive:true})

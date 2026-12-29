@@ -10,7 +10,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .mark{width:15px;height:15px;stroke:none;fill:currentColor}
 main{max-width:1460px;margin:auto;padding:0 var(--inset)}
-header{position:sticky;z-index:3;top:0;background:#111213;padding:calc(env(safe-area-inset-top) + 10px) 6px 9px}
+header{position:relative;z-index:3;top:0;background:#111213;padding:calc(env(safe-area-inset-top) + 10px) 6px 9px}
+header.pinned,.london-view header{position:sticky}
 .top,nav,.detailbar,footer,.drawer,.byline{display:flex;align-items:center}
 .top{margin-right:-8px}
 h1{margin-right:auto;font-size:28px;font-weight:750;letter-spacing:-.065em}
@@ -350,7 +351,3 @@ nav{overflow:visible;gap:6px}
 }
 @keyframes hint{0%,10%,100%{opacity:0}22%,85%{opacity:1}}
 @keyframes swipe{0%,100%{transform:translateY(-3px)}55%{transform:translateY(4px)}}
-
-/* Keep the sticky footprint stable while both rows move together. */
-header{transition:transform .33s var(--ease),opacity .24s ease-out}
-header.following-scroll{transition:none}
