@@ -1,6 +1,6 @@
 {
  "title": "DC to London, summer 2027",
- "updated": "2026-12-28",
+ "updated": "2026-12-30",
  "trip": "3 travelers, about 14 nights (flexible), May to August 2027, economy. Washington Dulles to London Heathrow, nonstop preferred.",
  "steal": [
   {
@@ -17,7 +17,7 @@
   },
   {
    "label": "Why",
-   "rule": "Google Flights puts the usual range for similar trips at $1,300 to $1,700 (checked for June 12 to 26). Over the past 60 days the June 12 to 26 fare moved between about $1,140 and $1,320."
+   "rule": "Google Flights puts the usual range for similar trips at $1,300 to $1,700 (checked Dec 28 for June 12 to 26). Over the past 60 days the June 12 to 26 fare moved between about $1,140 and $1,320."
   }
  ],
  "party": [
@@ -61,12 +61,6 @@
    "airline": "British Airways"
   },
   {
-   "out": "2027-05-05",
-   "back": "2027-05-19",
-   "price": 913,
-   "airline": "British Airways"
-  },
-  {
    "out": "2027-05-08",
    "back": "2027-05-22",
    "price": 1061,
@@ -75,151 +69,151 @@
   {
    "out": "2027-05-11",
    "back": "2027-05-25",
-   "price": 953,
+   "price": 935,
    "airline": "British Airways"
   },
   {
    "out": "2027-05-15",
    "back": "2027-05-29",
-   "price": 1039,
+   "price": 1035,
    "airline": "British Airways"
   },
   {
    "out": "2027-05-18",
    "back": "2027-06-01",
-   "price": 977,
+   "price": 973,
    "airline": "British Airways"
   },
   {
    "out": "2027-05-22",
    "back": "2027-06-05",
-   "price": 1151,
+   "price": 1147,
    "airline": "British Airways"
   },
   {
    "out": "2027-05-25",
    "back": "2027-06-08",
-   "price": 1081,
+   "price": 1076,
    "airline": "British Airways"
   },
   {
    "out": "2027-05-29",
    "back": "2027-06-12",
-   "price": 1151,
+   "price": 1146,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-01",
    "back": "2027-06-15",
-   "price": 1081,
+   "price": 1077,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-05",
    "back": "2027-06-19",
-   "price": 1153,
+   "price": 1149,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-08",
    "back": "2027-06-22",
-   "price": 1081,
+   "price": 1077,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-12",
    "back": "2027-06-26",
-   "price": 1153,
+   "price": 1146,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-15",
    "back": "2027-06-29",
-   "price": 1081,
+   "price": 1076,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-19",
    "back": "2027-07-03",
-   "price": 1153,
+   "price": 1149,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-22",
    "back": "2027-07-06",
-   "price": 1083,
+   "price": 1079,
    "airline": "United"
   },
   {
    "out": "2027-06-26",
    "back": "2027-07-10",
-   "price": 1212,
+   "price": 1207,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-29",
    "back": "2027-07-13",
-   "price": 1083,
+   "price": 1079,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-03",
    "back": "2027-07-17",
-   "price": 1103,
+   "price": 1098,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-06",
    "back": "2027-07-20",
-   "price": 1043,
+   "price": 1039,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-10",
    "back": "2027-07-24",
-   "price": 1103,
+   "price": 1099,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-13",
    "back": "2027-07-27",
-   "price": 1003,
+   "price": 999,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-17",
    "back": "2027-07-31",
-   "price": 1050,
+   "price": 1046,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-20",
    "back": "2027-08-03",
-   "price": 1003,
+   "price": 999,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-24",
    "back": "2027-08-07",
-   "price": 1050,
+   "price": 1045,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-27",
    "back": "2027-08-10",
-   "price": 937,
+   "price": 933,
    "airline": "British Airways"
   },
   {
    "out": "2027-07-31",
    "back": "2027-08-14",
-   "price": 987,
+   "price": 982,
    "airline": "British Airways"
   },
   {
    "out": "2027-08-03",
    "back": "2027-08-17",
-   "price": 939,
+   "price": 935,
    "airline": "British Airways"
   },
   {
@@ -243,7 +237,7 @@
   {
    "out": "2027-08-14",
    "back": "2027-08-28",
-   "price": 1013,
+   "price": 985,
    "airline": "British Airways"
   },
   {
@@ -264,20 +258,25 @@
    "date": "2026-12-28",
    "lowest": 913,
    "party_basic_aug10": 2603
+  },
+  {
+   "date": "2026-12-30",
+   "lowest": 913,
+   "party_basic_aug10": 2603
   }
  ],
  "alternatives": [
   {
    "label": "Baltimore (BWI) nonstop",
-   "detail": "Same prices as Dulles on the four dates checked ($913 to $1,083). No reason to switch."
+   "detail": "Matches Dulles on May 4 to 18 and Aug 17 to 31 ($913) and about the same Jun 15 to 29 ($1,077). Jul 13 to 27 is higher ($1,057 vs $999). No reason to switch."
   },
   {
    "label": "One stop from Dulles",
-   "detail": "Icelandair: $679 (May 4 to 18), $876 (Jul 13 to 27), $710 (Aug 10 to 24 and Aug 17 to 31). Saves about $130 to $230 per ticket. Connection times and bags not yet checked."
+   "detail": "Icelandair: $687 (May 4 to 18), $882 (Jul 13 to 27), $733 (Aug 10 to 24 and Aug 17 to 31). Saves about $115 to $225 per ticket. Connection times and bags not yet checked."
   }
  ],
  "booking": "Google Flights says the lowest fares for similar trips are usually found up to 5 months before takeoff, and (for the June dates) that now until Jan 13 is typically a cheap time to book.",
- "hotel_note": "One room, Aug 11 to 25 (14 nights), total in USD, seen Dec 28. Room only, no breakfast. Prices move and are not held. Many London hotel listings don't mention air conditioning; confirm before booking.",
+ "hotel_note": "One room, Aug 11 to 25 (14 nights), total in USD, last checked Dec 28. Room only, no breakfast. Prices move and are not held. Many London hotel listings don't mention air conditioning; confirm before booking.",
  "hotels": [
   {
    "name": "Crowne Plaza Kings Cross",
