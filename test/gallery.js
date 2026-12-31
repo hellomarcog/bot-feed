@@ -1,3 +1,4 @@
+import {projects,addProjects} from '../projects.mjs?v=1'
 import {matches,topics,colorize,palette} from './explore.mjs'
 import {read,select,names,platforms,safe,publicImages} from '../feed.mjs'
 import {combine,fromNotes} from '../sources.mjs'
@@ -99,6 +100,7 @@ function activeFilters(){
     el(bar,'button','','Clear').onclick=()=>form.reset()
   }
 }
+addProjects()
 const nav=document.querySelector('nav')
 const strip=nav.querySelector('.tabstrip')
 function fadeTabs(){
@@ -199,7 +201,7 @@ $('share').onclick=async()=>{
   try{await navigator.clipboard.writeText(url);$('shared').textContent='Link copied';clearTimeout(timer);timer=setTimeout(()=>$('shared').textContent='',2000)}
   catch{prompt('Copy this link',url)}
 }
-const featureHashes=['#london','#assateague','#style']
+const featureHashes=['#london','#assateague','#style',...projects.map(p=>'#'+p.id)]
 function route(){
   if(featureHashes.includes(location.hash)){
     if(detail.open)closePost()
@@ -420,6 +422,7 @@ function tripView(){
   document.body.classList.toggle('london-view',on)
   $('london').hidden=platform!=='london'
   $('style').hidden=platform!=='style'
+  for(const {id} of projects)$(id).hidden=platform!==id
   $('assateague').hidden=platform!=='assateague'
   const hash=on?'#'+platform:''
   if((on||featureHashes.includes(location.hash))&&location.hash!==hash&&!location.hash.startsWith('#/'))

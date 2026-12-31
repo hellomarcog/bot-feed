@@ -1,0 +1,11 @@
+.project-page{min-height:80svh;max-width:760px;margin:0 auto;padding:12px 0 56px}
+.project-page .project-print{display:block;width:100%;height:auto;stroke:none;border-radius:15px;overflow:hidden}
+.project-copy{padding:clamp(24px,5vw,42px) clamp(8px,3vw,24px)}
+.project-copy small{color:var(--soft);font:600 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em}
+.project-copy h2{font-size:clamp(34px,8vw,60px);letter-spacing:-.052em;line-height:1.03;margin:10px 0 18px;text-wrap:balance}
+.project-copy p{font-size:clamp(17px,3.8vw,21px);line-height:1.52;max-width:49ch;margin:0}
+.project-links{display:flex;gap:8px 22px;align-items:center;flex-wrap:wrap;margin-top:26px;padding-top:14px;border-top:1px solid var(--line,#ffffff30)}
+.project-links a{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.project-links a:last-child:not(:first-child){color:inherit}
+body:has(#floatingBar) .project-copy{padding-left:clamp(60px,calc(440px - 100vw),76px)}
+@media(min-width:930px){body:has(#floatingBar) .project-copy{padding-left:24px}}
