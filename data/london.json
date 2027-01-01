@@ -1,6 +1,6 @@
 {
  "title": "DC to London, summer 2027",
- "updated": "2026-12-30",
+ "updated": "2027-01-01",
  "trip": "3 travelers, about 14 nights (flexible), May to August 2027, economy. Washington Dulles to London Heathrow, nonstop preferred.",
  "steal": [
   {
@@ -9,11 +9,11 @@
   },
   {
    "label": "Good",
-   "rule": "$900 to $999. Already showing on some early May and August dates."
+   "rule": "$900 to $999. Showing on some May, mid July and August dates."
   },
   {
    "label": "Fair",
-   "rule": "$1,000 to $1,200. Where most of late May to July sits today."
+   "rule": "$1,000 to $1,200. Where most of late May to early July sits today."
   },
   {
    "label": "Why",
@@ -23,14 +23,14 @@
  "party": [
   {
    "dates": "Aug 10 to 24",
-   "basic": "$2,603",
-   "bag": "$3,323",
-   "note": "Virgin Atlantic or Delta basic. British Airways basic $2,687."
+   "basic": "$2,605",
+   "bag": "$3,325",
+   "note": "Virgin Atlantic or Delta basic. British Airways basic $2,689."
   },
   {
    "dates": "Jun 15 to 29",
-   "basic": "$3,467",
-   "bag": "$4,187",
+   "basic": "$3,469",
+   "bag": "$4,189",
    "note": "Virgin Atlantic or Delta basic. With bags: American, Delta or Virgin."
   }
  ],
@@ -39,7 +39,7 @@
   {
    "out": "2027-05-01",
    "back": "2027-05-15",
-   "price": 1012,
+   "price": 960,
    "airline": "British Airways"
   },
   {
@@ -61,9 +61,15 @@
    "airline": "British Airways"
   },
   {
+   "out": "2027-05-05",
+   "back": "2027-05-19",
+   "price": 913,
+   "airline": "British Airways"
+  },
+  {
    "out": "2027-05-08",
    "back": "2027-05-22",
-   "price": 1061,
+   "price": 985,
    "airline": "British Airways"
   },
   {
@@ -93,14 +99,14 @@
   {
    "out": "2027-05-25",
    "back": "2027-06-08",
-   "price": 1076,
+   "price": 1077,
    "airline": "British Airways"
   },
   {
    "out": "2027-05-29",
    "back": "2027-06-12",
-   "price": 1146,
-   "airline": "British Airways"
+   "price": 1147,
+   "airline": "Virgin Atlantic"
   },
   {
    "out": "2027-06-01",
@@ -123,13 +129,13 @@
   {
    "out": "2027-06-12",
    "back": "2027-06-26",
-   "price": 1146,
+   "price": 1147,
    "airline": "British Airways"
   },
   {
    "out": "2027-06-15",
    "back": "2027-06-29",
-   "price": 1076,
+   "price": 1077,
    "airline": "British Airways"
   },
   {
@@ -159,7 +165,7 @@
   {
    "out": "2027-07-03",
    "back": "2027-07-17",
-   "price": 1098,
+   "price": 1099,
    "airline": "British Airways"
   },
   {
@@ -207,13 +213,13 @@
   {
    "out": "2027-07-31",
    "back": "2027-08-14",
-   "price": 982,
+   "price": 983,
    "airline": "British Airways"
   },
   {
    "out": "2027-08-03",
    "back": "2027-08-17",
-   "price": 935,
+   "price": 953,
    "airline": "British Airways"
   },
   {
@@ -237,7 +243,7 @@
   {
    "out": "2027-08-14",
    "back": "2027-08-28",
-   "price": 985,
+   "price": 1013,
    "airline": "British Airways"
   },
   {
@@ -263,6 +269,11 @@
    "date": "2026-12-30",
    "lowest": 913,
    "party_basic_aug10": 2603
+  },
+  {
+   "date": "2027-01-01",
+   "lowest": 913,
+   "party_basic_aug10": 2605
   }
  ],
  "alternatives": [
@@ -272,7 +283,7 @@
   },
   {
    "label": "One stop from Dulles",
-   "detail": "Icelandair: $687 (May 4 to 18), $882 (Jul 13 to 27), $733 (Aug 10 to 24 and Aug 17 to 31). Saves about $115 to $225 per ticket. Connection times and bags not yet checked."
+   "detail": "Icelandair: $651 (May 4 to 18), $844 (Jul 13 to 27), $662 (Aug 10 to 24 and Aug 17 to 31). Saves about $155 to $260 per ticket. Jun 15 to 29 is $978 on Aer Lingus, about $100 under nonstop. Connection times and bags not yet checked."
   }
  ],
  "booking": "Google Flights says the lowest fares for similar trips are usually found up to 5 months before takeoff, and (for the June dates) that now until Jan 13 is typically a cheap time to book.",
